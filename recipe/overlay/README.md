@@ -2,8 +2,10 @@
 
 The recipe bind-mounts these four files read-only over the copies inside
 `vllm/vllm-openai:qwen4` (upstream build `f247de72`, Python 3.14). No image
-rebuild is involved. They are modified copies of vLLM source and stay under
-**Apache License 2.0** (upstream SPDX headers kept).
+rebuild is involved. All four `.py` files come from vLLM (Copyright contributors
+to the vLLM project) under **Apache License 2.0** — full text in
+[`LICENSE`](LICENSE) in this folder — and are modified copies (O2/P1 patches plus
+the import shim), with their upstream SPDX headers kept.
 
 | File here | Mounted over (inside the image) | Patch | Upstream PRs |
 |---|---|---|---|

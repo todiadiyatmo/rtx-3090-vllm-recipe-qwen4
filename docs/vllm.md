@@ -99,14 +99,16 @@ What moved the numbers, in order (each an A/B in one session on this rig):
 2. **O2 overlay** (6 Dec): cold prefill +3…+7% across depths, decode solo +1…+1.5%.
 3. **P1 overlay** (7 Dec): cold prefill +5.5…+24.7% depending on depth and harness, KV pool +1.5%; the only
    regression was the 6-stream cold burst (−5.8%), which disappears when the prefix cache is warm.
-4. **MTP 1207 checkpoint + n=3** (7 Dec): over the previous production config, decode code +18.8%, deep-context
+4. **MTP 1207 checkpoint + n=3** (7 Dec): over the configuration the author ran in daily use before this release
+   (earlier checkpoint revision, MTP n=2), decode code +18.8%, deep-context
    decode +19.7…+24.5%, 6-stream hot +7.7%; over n=2 on the same checkpoint, code +12.7%. Costs: high-entropy
    prose −6% and the 6-stream cold burst −6.5% vs n=2; KV pool −0.96% vs n=2.
 5. **Context cap 344,064 → 378,528** (8 Dec): boot-verified only (KV pool 1,642,811 tok, `/v1/models` confirms);
    not re-benchmarked.
 
 **Answer quality:** 67/75 (tc 13 · if 14 · so 15 · de 12 · rm 13) measured 4 Dec 2026 at MTP n=2 on the earlier
-checkpoint revision. That is slightly below the reference rig's Flash-Next arm (68–70/75): Qwen4's wins on this
+checkpoint revision. That is slightly below the [sibling Flash-Next recipe](https://github.com/todiadiyatmo/rtx-3090-vllm-recipe-qwen-flash-next)
+(Qwen3.8-Flash-Next) on the same rig (68–70/75): Qwen4's wins on this
 rig are decode speed and KV pool size, not answer quality.
 
 ## Known failure modes
@@ -124,7 +126,8 @@ rig are decode speed and KV pool size, not answer quality.
 - **MTP n=5…8.** Unreachable on this architecture family: a QSA ring assert caps `num_speculative_tokens`
   (upstream issue [#54552](https://github.com/vllm-project/vllm/issues/54552)). n=3 is the practical ceiling here.
 - **Non-FP8 checkpoints on Ampere.** NVFP4 variants of this model family OOM during the Marlin weight repack on
-  `sm_86` (proven on the sibling Flash-Next recipe); use the official FP8 checkpoint.
+  `sm_86` (proven on the [sibling Flash-Next recipe](https://github.com/todiadiyatmo/rtx-3090-vllm-recipe-qwen-flash-next));
+  use the official FP8 checkpoint.
 - **No P2P-capable driver.** Keep `NCCL_P2P_DISABLE=0` only with a driver that supports P2P; otherwise set it to
   `1` (slower multi-GPU communication).
 - **Overlay checksum drift.** The four mounted files replace image files; after an engine update the mounts may

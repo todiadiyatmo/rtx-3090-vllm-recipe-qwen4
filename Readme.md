@@ -58,7 +58,7 @@ One engine, one recipe:
 | [`recipe/yml-qwen4-35b-a3b-fp8-tp4.yml`](recipe/yml-qwen4-35b-a3b-fp8-tp4.yml) | **vLLM · Qwen4-35B-A3B-FP8** (rev `aeea6b31`). TP4 × EP, FP8 KV pinned 11 GB/GPU, MTP 3 draft tokens, vision, **no chat template** (the Qwen4 native encoder rejects Jinja templates). Runs on the public `vllm/vllm-openai:qwen4` image plus the four overlay files in [`recipe/overlay/`](recipe/overlay/). | [Setup and run →](docs/setup-and-run.md) |
 
 The configuration above is kept exactly as published; it is the tested sample configuration, including the
-`max-model-len` of the production arm it mirrors.
+`max-model-len` the author runs in daily use on the reference rig.
 
 ## Documentation
 
@@ -70,8 +70,8 @@ The configuration above is kept exactly as published; it is the tested sample co
 
 Version names point at the engine build the recipe was made with.
 
-- **v1.0.0 — 10 Dec 2026.** First release. Mirrors the reference rig's production arm: image
-  `vllm/vllm-openai:qwen4` (upstream `f247de72`, digest-pinned) with the O2 and P1 overlays, checkpoint
+- **v1.0.0 — 10 Dec 2026.** First release. Matches the configuration the author runs in daily use on the
+  reference rig: image `vllm/vllm-openai:qwen4` (upstream `f247de72`, digest-pinned) with the O2 and P1 overlays, checkpoint
   `Qwen/Qwen4-35B-A3B-FP8` rev `aeea6b31` (MTP 1207), MTP n=3, max-model-len 378,528, KV pin 11 GB per GPU.
 
 ## Acknowledgements
@@ -88,6 +88,7 @@ Version names point at the engine build the recipe was made with.
 ## License
 
 This repository is **MIT** (see [`LICENSE`](LICENSE)). The four files under `recipe/overlay/` are modified copies
-of vLLM source and stay under **Apache License 2.0** with their upstream SPDX headers. Model weights (Apache
+of vLLM source and stay under **Apache License 2.0** (full text:
+[`recipe/overlay/LICENSE`](recipe/overlay/LICENSE)) with their upstream SPDX headers. Model weights (Apache
 License 2.0, per the checkpoint's own `LICENSE`) and the `vllm/vllm-openai` image (Apache License 2.0) are not
 distributed here.

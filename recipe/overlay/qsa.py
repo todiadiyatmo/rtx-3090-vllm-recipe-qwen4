@@ -13,9 +13,9 @@ from vllm.config import VllmConfig
 from vllm.distributed.utils import get_pp_indices
 try:
     from vllm.distributed.utils import get_default_pp_partition
-except ImportError:  # task30 shim: image :qwen4 belum punya; hanya dipakai bila PP>1
+except ImportError:  # shim: the pinned :qwen4 image lacks this helper; only reached when PP>1
     def get_default_pp_partition(*_a, **_k):
-        raise NotImplementedError("task30 shim: PP>1 tidak didukung di overlay P1")
+        raise NotImplementedError("P1 overlay shim: pipeline parallel (PP>1) is not supported")
 from vllm.utils.math_utils import cdiv
 from vllm.utils.torch_utils import nvfp4_kv_cache_full_dim
 from vllm.v1.attention.backend import (
