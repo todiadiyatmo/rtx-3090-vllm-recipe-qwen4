@@ -1,5 +1,7 @@
 # Qwen4-35B-A3B-FP8 on 4× RTX 3090
 
+![Qwen4-35B-A3B-FP8 on 4× RTX 3090: config, hardware and results](docs/img/summary.svg)
+
 Recipes for running **Qwen4-35B-A3B** (35B MoE, hybrid attention with a sparse QSA indexer and GDN linear-attention
 layers, MTP draft head, vision) on four 24 GiB Ampere GPUs such as the **NVIDIA RTX 3090**, with vLLM:
 tensor + expert parallel (TP4 × EP), FP8 KV cache with a fixed per-GPU pin, MTP speculative decoding with three
@@ -37,8 +39,6 @@ Measured on the reference rig in one session (7 Dec 2026): MTP n=3, both overlay
 | Boot to healthy | ~2.3 min |
 
 ![Baseline throughput](docs/img/baseline-tps.svg)
-
-![KV capacity](docs/img/kv-capacity.svg)
 
 **FP8 KV on Ampere.** The attention KV is stored as FP8 e4m3, about half the bytes per token of FP16. Ampere has
 no native FP8 math, so the kernel decodes the bytes to BF16 inside attention; quality measured on par with BF16 KV.

@@ -1,1 +1,90 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="980" height="445" viewBox="0 0 980 445" font-family="Arial, Helvetica, sans-serif"><defs><marker id="ar" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 Z" fill="#6b7280" /></marker></defs><rect x="0" y="0" width="980" height="445" fill="#f9fafb" /><text x="40" y="40" font-size="21" fill="#111827" text-anchor="start" font-weight="bold">Baseline throughput - Qwen4-35B-A3B-FP8 on 4x RTX 3090</text><text x="40" y="62" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">Single stream unless noted. Reference rig: 4x RTX 3090 @ 200 W, PCIe, no NVLink.</text><text x="40" y="104" font-size="15" fill="#111827" text-anchor="start" font-weight="bold">Decode (tok/s)</text><text x="168" y="137" font-size="12" fill="#4b5563" text-anchor="end" font-weight="normal">solo narrative</text><rect x="178" y="122" width="58.17" height="21" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5" /><text x="244.17000000000002" y="137" font-size="12" fill="#111827" text-anchor="start" font-weight="bold">193.9</text><text x="168" y="169" font-size="12" fill="#4b5563" text-anchor="end" font-weight="normal">solo code</text><rect x="178" y="154" width="78.15" height="21" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5" /><text x="264.15" y="169" font-size="12" fill="#111827" text-anchor="start" font-weight="bold">260.5</text><text x="168" y="201" font-size="12" fill="#4b5563" text-anchor="end" font-weight="normal">@10K context</text><rect x="178" y="186" width="78.86999999999999" height="21" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5" /><text x="264.87" y="201" font-size="12" fill="#111827" text-anchor="start" font-weight="bold">262.9</text><text x="168" y="233" font-size="12" fill="#4b5563" text-anchor="end" font-weight="normal">@50K context</text><rect x="178" y="218" width="78.80999999999999" height="21" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5" /><text x="264.81" y="233" font-size="12" fill="#111827" text-anchor="start" font-weight="bold">262.7</text><text x="168" y="265" font-size="12" fill="#4b5563" text-anchor="end" font-weight="normal">@100K context</text><rect x="178" y="250" width="74.61" height="21" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5" /><text x="260.61" y="265" font-size="12" fill="#111827" text-anchor="start" font-weight="bold">248.7</text><text x="168" y="297" font-size="12" fill="#4b5563" text-anchor="end" font-weight="normal">6 streams, cold</text><rect x="178" y="282" width="93.89999999999999" height="21" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5" /><text x="279.9" y="297" font-size="12" fill="#111827" text-anchor="start" font-weight="bold">313.0</text><text x="168" y="329" font-size="12" fill="#4b5563" text-anchor="end" font-weight="normal">6 streams, hot</text><rect x="178" y="314" width="233.78999999999996" height="21" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5" /><text x="419.78999999999996" y="329" font-size="12" fill="#111827" text-anchor="start" font-weight="bold">779.3</text><text x="520" y="104" font-size="15" fill="#111827" text-anchor="start" font-weight="bold">Cold prefill (tok/s)</text><text x="648" y="137" font-size="12" fill="#4b5563" text-anchor="end" font-weight="normal">10K prompt</text><rect x="658" y="122" width="227.43529411764706" height="21" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5" /><text x="893.4352941176471" y="137" font-size="12" fill="#111827" text-anchor="start" font-weight="bold">6,444</text><text x="648" y="169" font-size="12" fill="#4b5563" text-anchor="end" font-weight="normal">50K prompt</text><rect x="658" y="154" width="214.3764705882353" height="21" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5" /><text x="880.3764705882353" y="169" font-size="12" fill="#111827" text-anchor="start" font-weight="bold">6,074</text><text x="648" y="201" font-size="12" fill="#4b5563" text-anchor="end" font-weight="normal">100K prompt</text><rect x="658" y="186" width="208.83529411764704" height="21" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5" /><text x="874.835294117647" y="201" font-size="12" fill="#111827" text-anchor="start" font-weight="bold">5,917</text><text x="520" y="250" font-size="12" fill="#4b5563" text-anchor="start" font-weight="normal">Time to first token (short prompt):</text><text x="520" y="268" font-size="12" fill="#111827" text-anchor="start" font-weight="bold">71 ms narrative / 74 ms code</text><line x1="40" y1="380" x2="940" y2="380" stroke="#e5e7eb" stroke-width="1" /><text x="40" y="400" font-size="11" fill="#6b7280" text-anchor="start" font-weight="normal">Session 7 Dec 2026, MTP n=3, overlays O2+P1, harness: club-3090 scripts (bench / hotcold / probe-parallel).</text><text x="40" y="416" font-size="11" fill="#6b7280" text-anchor="start" font-weight="normal">Measured at max-model-len 344,064; the released recipe ships 378,528 (boot-verified, not re-benchmarked).</text><text x="40" y="432" font-size="11" fill="#6b7280" text-anchor="start" font-weight="normal">6-stream rows are aggregate tok/s over six concurrent requests.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1254 630" role="img" aria-labelledby="ti de" font-family="system-ui,-apple-system,'Segoe UI',Inter,sans-serif">
+<title id="ti">Baseline throughput - Qwen4-35B-A3B-FP8 on 4x RTX 3090</title>
+<desc id="de">Throughput chart measured on the reference rig. Decode tok/s: solo narrative 193.9, solo code 260.5, at 10K context 262.9, at 50K context 262.7, at 100K context 248.7, six streams cold 313.0, six streams hot 779.3. Cold prefill tok/s: 10K prompt 6,444, 50K prompt 6,074, 100K prompt 5,917. Time to first token short prompt: 71 ms narrative / 74 ms code. Session 7 Dec 2026, MTP n=3, overlays O2+P1, club-3090 harness, measured at max-model-len 344,064; the released recipe ships 378,528.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#05090f"/>
+<stop offset="0.5" stop-color="#081018"/>
+<stop offset="1" stop-color="#0b1420"/>
+</linearGradient>
+<linearGradient id="waveg" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#3ddc6a" stop-opacity="0"/>
+<stop offset="0.4" stop-color="#3ddc6a" stop-opacity="0.5"/>
+<stop offset="0.75" stop-color="#38e0e8" stop-opacity="0.4"/>
+<stop offset="1" stop-color="#38e0e8" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="barG" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#0e7490"/>
+<stop offset="1" stop-color="#3ddc6a"/>
+</linearGradient>
+<linearGradient id="cardg" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#0d1826" stop-opacity="0.92"/>
+<stop offset="1" stop-color="#081018" stop-opacity="0.92"/>
+</linearGradient>
+<filter id="softglow" x="-40%" y="-40%" width="180%" height="180%">
+<feGaussianBlur stdDeviation="6" result="b"/>
+<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+<filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+<feGaussianBlur stdDeviation="12" result="b"/>
+<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+</defs>
+<rect width="1254" height="630" fill="url(#bg)"/>
+<path d="M0 510 C 320 486 560 580 860 544 C 1040 524 1160 566 1254 530" fill="none" stroke="url(#waveg)" stroke-width="5" opacity="0.55" filter="url(#glow)"/>
+<path d="M1254 40 C 1120 90 1180 190 1254 220" fill="none" stroke="url(#waveg)" stroke-width="3" opacity="0.5" filter="url(#softglow)"/>
+<text x="60" y="72" font-size="34" font-weight="700" fill="#f5f7fa">Baseline throughput<tspan fill="#3ddc6a"> - Qwen4-35B-A3B-FP8 on 4x RTX 3090</tspan></text>
+<text x="62" y="106" font-size="18" fill="#8fa3b8">Single stream unless noted. Reference rig: 4x RTX 3090 @ 200 W, PCIe, no NVLink.</text>
+<rect x="60" y="140" width="560" height="360" rx="18" fill="url(#cardg)" stroke="#28405a" stroke-width="1.5"/>
+<text x="92" y="184" font-size="21" font-weight="700" fill="#dbe4ee">Decode (tok/s)</text>
+<g font-size="15" fill="#8296ab" text-anchor="end">
+<text x="218" y="233">solo narrative</text>
+<text x="218" y="275">solo code</text>
+<text x="218" y="317">@10K context</text>
+<text x="218" y="359">@50K context</text>
+<text x="218" y="401">@100K context</text>
+<text x="218" y="443">6 streams, cold</text>
+<text x="218" y="485">6 streams, hot</text>
+</g>
+<g filter="url(#softglow)">
+<rect x="232" y="217" width="58.2" height="20" rx="4" fill="url(#barG)"/>
+<rect x="232" y="259" width="78.2" height="20" rx="4" fill="url(#barG)"/>
+<rect x="232" y="301" width="78.9" height="20" rx="4" fill="url(#barG)"/>
+<rect x="232" y="343" width="78.8" height="20" rx="4" fill="url(#barG)"/>
+<rect x="232" y="385" width="74.6" height="20" rx="4" fill="url(#barG)"/>
+<rect x="232" y="427" width="93.9" height="20" rx="4" fill="url(#barG)"/>
+<rect x="232" y="469" width="233.8" height="20" rx="4" fill="url(#barG)"/>
+</g>
+<g font-size="16" font-weight="700" fill="#eef3f8">
+<text x="300" y="233">193.9</text>
+<text x="320" y="275">260.5</text>
+<text x="321" y="317">262.9</text>
+<text x="321" y="359">262.7</text>
+<text x="317" y="401">248.7</text>
+<text x="336" y="443">313.0</text>
+<text x="476" y="485">779.3</text>
+</g>
+<rect x="634" y="140" width="560" height="360" rx="18" fill="url(#cardg)" stroke="#28405a" stroke-width="1.5"/>
+<text x="666" y="184" font-size="21" font-weight="700" fill="#dbe4ee">Cold prefill (tok/s)</text>
+<g font-size="15" fill="#8296ab" text-anchor="end">
+<text x="800" y="233">10K prompt</text>
+<text x="800" y="275">50K prompt</text>
+<text x="800" y="317">100K prompt</text>
+</g>
+<g filter="url(#softglow)">
+<rect x="814" y="217" width="227.4" height="20" rx="4" fill="url(#barG)"/>
+<rect x="814" y="259" width="214.4" height="20" rx="4" fill="url(#barG)"/>
+<rect x="814" y="301" width="208.8" height="20" rx="4" fill="url(#barG)"/>
+</g>
+<g font-size="16" font-weight="700" fill="#eef3f8">
+<text x="1051" y="233">6,444</text>
+<text x="1038" y="275">6,074</text>
+<text x="1033" y="317">5,917</text>
+</g>
+<text x="666" y="380" font-size="15" fill="#8296ab">Time to first token (short prompt):</text>
+<text x="666" y="412" font-size="24" font-weight="800" fill="#5ff0f5">71 ms<tspan fill="#8fa3b8" font-weight="600" font-size="18"> narrative / </tspan>74 ms<tspan fill="#8fa3b8" font-weight="600" font-size="18"> code</tspan></text>
+<line x1="60" y1="520" x2="1194" y2="520" stroke="#182a3d" stroke-width="1"/>
+<text x="60" y="558" font-size="14" fill="#6d8093">Session 7 Dec 2026, MTP n=3, overlays O2+P1, harness: club-3090 scripts (bench / hotcold / probe-parallel).</text>
+<text x="60" y="580" font-size="14" fill="#6d8093">Measured at max-model-len 344,064; the released recipe ships 378,528 (boot-verified, not re-benchmarked).</text>
+<text x="60" y="602" font-size="14" fill="#6d8093">6-stream rows are aggregate tok/s over six concurrent requests.</text>
+</svg>

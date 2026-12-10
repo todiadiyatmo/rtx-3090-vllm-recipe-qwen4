@@ -56,8 +56,6 @@ assume the reference speeds carry over.
 
 ## Patches
 
-![Engine stack](img/overlay-stack.svg)
-
 Four Python files from [`recipe/overlay/`](../recipe/overlay/) are bind-mounted read-only over the copies inside
 the image (mount root `/usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/`). No rebuild, no fork; the
 files keep their upstream Apache-2.0 SPDX headers.
@@ -79,10 +77,6 @@ Notes:
   (commands in [recipe/overlay/README.md](../recipe/overlay/README.md)).
 
 ## Measured results
-
-![KV capacity](img/kv-capacity.svg)
-
-![VRAM layout](img/vram-layout.svg)
 
 Reference configuration (O2 + P1, MTP n=3, `max-model-len` 344,064), one session on 7 Dec 2026, 4× RTX 3090 @200 W:
 
