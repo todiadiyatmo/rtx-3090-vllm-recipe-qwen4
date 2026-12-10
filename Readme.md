@@ -1,0 +1,93 @@
+# Qwen4-35B-A3B-FP8 on 4× RTX 3090
+
+Recipes for running **Qwen4-35B-A3B** (35B MoE, hybrid attention with a sparse QSA indexer and GDN linear-attention
+layers, MTP draft head, vision) on four 24 GiB Ampere GPUs such as the **NVIDIA RTX 3090**, with vLLM:
+tensor + expert parallel (TP4 × EP), FP8 KV cache with a fixed per-GPU pin, MTP speculative decoding with three
+draft tokens, and the engram/PLE table pinned in host RAM.
+
+Everything is version-pinned (engine image and digest, checkpoint revision, four overlay files). It is not a claim
+that every engine version or every Ampere GPU can run this model.
+
+## System requirements
+
+| | vLLM recipe |
+|---|---|
+| GPUs | 4× 24 GiB Ampere or newer (reference: 4× RTX 3090 @ 200 W, PCIe, no NVLink) |
+| Host RAM | **≥ 64 GiB** (peak ~58 GB with the engram/PLE table pinned in RAM) |
+| Disk (NVMe) | ~60 GB checkpoint + ~23 GiB image + compile caches |
+| Software | Docker Engine, Compose v2, NVIDIA Container Toolkit, driver for the CUDA 13.2 image |
+| Optional | GPU P2P via a patched driver; without one set `NCCL_P2P_DISABLE=1` in `.env` ([details](docs/vllm.md#gpu-to-gpu-transfers-p2p)) |
+
+## Baseline results
+
+Measured on the reference rig in one session (7 Dec 2026): MTP n=3, both overlays on, max-model-len 344,064
+(the released file ships 378,528 — boot-verified, not re-benchmarked), sampler 1.0 / 0.95 / 20 / 0,
+4× RTX 3090 @ 200 W, [club-3090](https://github.com/noonghunna/club-3090) harness.
+
+| Metric | Value |
+|---|---:|
+| Decode prose / code, solo (tok/s) | 193.9 / **260.5** |
+| Decode at 10K / 100K context (tok/s) | 262.9 / 248.7 |
+| Cold prefill 10K / 100K (tok/s) | 6,444 / 5,917 |
+| Six concurrent streams, hot / cold (tok/s, aggregate) | 779.3 / 313.0 |
+| Time to first token, short prompt (ms) | 71 / 74 |
+| KV cache in VRAM | **1,633,024 tok · FP8** (1,642,811 at the released 378,528 cap) |
+| MTP acceptance, tool calls (mean tokens/step, ceiling 4.0) | 3.65 |
+| Tool-call correctness | 60/60 streaming requests |
+| Boot to healthy | ~2.3 min |
+
+![Baseline throughput](docs/img/baseline-tps.svg)
+
+![KV capacity](docs/img/kv-capacity.svg)
+
+**FP8 KV on Ampere.** The attention KV is stored as FP8 e4m3, about half the bytes per token of FP16. Ampere has
+no native FP8 math, so the kernel decodes the bytes to BF16 inside attention; quality measured on par with BF16 KV.
+The pool size is set by an explicit per-GPU pin (`--kv-cache-memory-bytes`), not by a utilization fraction: 11 GB
+per GPU buys ~1.64M tokens while leaving ~1.3 GiB VRAM headroom per card.
+
+**Why MTP n=3 and this checkpoint revision.** The pinned revision `aeea6b31` ("MTP 1207") refreshes the MTP head;
+its conditional acceptance at the third draft position reaches 70–95%, which is what makes a third draft token pay
+for itself: decode code +12.7% and deep-context decode +19.7…+24.5% over n=2, for a KV pool cost of 0.96%.
+
+## Recipes
+
+One engine, one recipe:
+
+| Recipe | Description | How to run |
+|---|---|---|
+| [`recipe/yml-qwen4-35b-a3b-fp8-tp4.yml`](recipe/yml-qwen4-35b-a3b-fp8-tp4.yml) | **vLLM · Qwen4-35B-A3B-FP8** (rev `aeea6b31`). TP4 × EP, FP8 KV pinned 11 GB/GPU, MTP 3 draft tokens, vision, **no chat template** (the Qwen4 native encoder rejects Jinja templates). Runs on the public `vllm/vllm-openai:qwen4` image plus the four overlay files in [`recipe/overlay/`](recipe/overlay/). | [Setup and run →](docs/setup-and-run.md) |
+
+The configuration above is kept exactly as published; it is the tested sample configuration, including the
+`max-model-len` of the production arm it mirrors.
+
+## Documentation
+
+- [docs/setup-and-run.md](docs/setup-and-run.md): download, configure, start, verify and stop; test harness.
+- [docs/vllm.md](docs/vllm.md): vLLM configuration and why each setting is there, the two overlays, measured
+  results, known failure modes.
+
+## Changelog
+
+Version names point at the engine build the recipe was made with.
+
+- **v1.0.0 — 10 Dec 2026.** First release. Mirrors the reference rig's production arm: image
+  `vllm/vllm-openai:qwen4` (upstream `f247de72`, digest-pinned) with the O2 and P1 overlays, checkpoint
+  `Qwen/Qwen4-35B-A3B-FP8` rev `aeea6b31` (MTP 1207), MTP n=3, max-model-len 378,528, KV pin 11 GB per GPU.
+
+## Acknowledgements
+
+- [Qwen](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8): the original model.
+- [vLLM](https://github.com/vllm-project/vllm) and the authors of the upstream PRs the overlays port:
+  [#71906](https://github.com/vllm-project/vllm/pull/71906),
+  [#72079](https://github.com/vllm-project/vllm/pull/72079),
+  [#72080](https://github.com/vllm-project/vllm/pull/72080),
+  [#72130](https://github.com/vllm-project/vllm/pull/72130).
+- [noonghunna/club-3090](https://github.com/noonghunna/club-3090): community recipes and the benchmark harness.
+- **todiadiyatmo / Tonjoo**: integration, benchmarking, validation on four RTX 3090s.
+
+## License
+
+This repository is **MIT** (see [`LICENSE`](LICENSE)). The four files under `recipe/overlay/` are modified copies
+of vLLM source and stay under **Apache License 2.0** with their upstream SPDX headers. Model weights (Apache
+License 2.0, per the checkpoint's own `LICENSE`) and the `vllm/vllm-openai` image (Apache License 2.0) are not
+distributed here.

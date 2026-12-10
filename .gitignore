@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+/models/
+/cache/
+/logs/
+/tmp/
+__pycache__/
+*.pyc
+*.safetensors
+*.gguf
+.DS_Store
