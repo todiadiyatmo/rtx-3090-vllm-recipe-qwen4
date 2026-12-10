@@ -96,8 +96,9 @@ services:
       - --pipeline-parallel-size
       - "1"
       - --enable-expert-parallel
-      # Native ceiling is 1,048,576; the cap leaves room for six concurrent
-      # long-context sessions inside the fixed KV pool below.
+      # Native ceiling is 1,048,576. One full 378,528-token context is ~1/4.34 of
+      # the fixed KV pool below (~1.64M tokens); six concurrent ~262K-token
+      # sessions fit inside it.
       - --max-model-len
       - "378528"
       # Fixed KV budget per GPU instead of a utilization fraction: deterministic

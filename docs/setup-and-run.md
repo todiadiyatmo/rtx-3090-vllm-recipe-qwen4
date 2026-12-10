@@ -6,6 +6,7 @@ One engine. Run everything from this repository's root. Every Compose call sets 
 1. **Settings and weights**
 
    ```bash
+   pip install -U "huggingface_hub[cli]"   # provides the hf CLI used below
    cp .env.example .env      # set VLLM_API_KEY (long random); check MODEL_DIR / HOST_PORT
    mkdir -p models
    hf download Qwen/Qwen4-35B-A3B-FP8 \
@@ -53,7 +54,10 @@ One engine. Run everything from this repository's root. Every Compose call sets 
 
 5. **Verify inference, not just health**
 
+   Compose reads `.env` only for itself; export it into the shell first so `$VLLM_API_KEY` below is set:
+
    ```bash
+   set -a; . ./.env; set +a
    curl -fsS http://127.0.0.1:8000/health
    curl -fsS --max-time 300 http://127.0.0.1:8000/v1/chat/completions \
      -H "Authorization: Bearer $VLLM_API_KEY" -H 'Content-Type: application/json' \

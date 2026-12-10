@@ -31,8 +31,11 @@ Full in-image paths start with `/usr/local/lib/python3.14/dist-packages/`.
 **Verify the mounts before trusting a benchmark:**
 
 ```bash
-sha256sum -c SHA256SUMS                      # here, on the host
-docker compose ... exec vllm sha256sum \
+sha256sum -c SHA256SUMS                      # here, on the host (inside recipe/overlay/)
+
+# from the repository root, with the service running:
+docker compose --project-directory "$PWD" --env-file .env -f recipe/yml-qwen4-35b-a3b-fp8-tp4.yml \
+  exec vllm sha256sum \
   /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/hyperconnection.py \
   /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/ops/hc.py \
   /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/common/qsa.py \

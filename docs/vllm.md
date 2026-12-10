@@ -30,7 +30,7 @@ whose conditional acceptance at draft position 3 reaches 70–95% — the reason
 | Weights / activations | FP8 checkpoint, BF16 activations | `--dtype bfloat16` |
 | Engram / PLE table | host RAM, pinned | `--engram-config={"cpu_offload": true}`; host peaks near 58 GB |
 | KV cache | FP8 e4m3, fixed per-GPU pin | `--kv-cache-dtype fp8_e4m3` + `--kv-cache-memory-bytes 11000000000`; pool 1,633,024 tok at n=3 (1,642,811 at the released cap). Ampere has no native FP8 math; the kernel decodes bytes to BF16 inside attention |
-| Context limit | 378,528 | `--max-model-len 378528`; native ceiling is 1,048,576. The cap keeps six long sessions inside the pool. Benchmarks in this repo were taken at 344,064 |
+| Context limit | 378,528 | `--max-model-len 378528`; native ceiling is 1,048,576. One full-length context uses ~1/4.34 of the pool; six concurrent sessions fit at ~262K each. Benchmarks in this repo were taken at 344,064 |
 | Concurrency | 6 sequences | `--max-num-seqs 6` |
 | Prefill batch budget | 1,024 tokens | `--max-num-batched-tokens 1024`, chunked prefill on |
 | Prefix caching | on | `--enable-prefix-caching --prefix-match-unit 64`; retention 640 = 2 × block size 320 with the P1 overlay |
@@ -94,7 +94,7 @@ Reference configuration (O2 + P1, MTP n=3, `max-model-len` 344,064), one session
 | Cold prefill 10K / 90K (tok/s) | 6,025 / 6,272 | `bench.sh` |
 | Six streams, cold / hot (tok/s aggregate) | 313.0 / 779.3 | `probe-parallel.py` |
 | TTFT short prompt, narrative / code (ms) | 71 / 74 | `bench.sh` |
-| MTP mean accepted tokens/step, tool calls (ceiling 4.0) | 3.645 (`pos=2|pos=1` = 95.4%) | Prometheus deltas |
+| MTP mean accepted tokens/step, tool calls (ceiling 4.0) | 3.645 (`pos=2`\|`pos=1` = 95.4%) | Prometheus deltas |
 | Tool calls / vision | 60/60 streaming PASS / PASS | probes |
 | Boot to healthy / KV pool / min VRAM headroom / OOM | 137 s / 1,633,024 tok / 1,318 MiB / 0 | boot log |
 

@@ -15,7 +15,7 @@ that every engine version or every Ampere GPU can run this model.
 | GPUs | 4× 24 GiB Ampere or newer (reference: 4× RTX 3090 @ 200 W, PCIe, no NVLink) |
 | Host RAM | **≥ 64 GiB** (peak ~58 GB with the engram/PLE table pinned in RAM) |
 | Disk (NVMe) | ~60 GB checkpoint + ~23 GiB image + compile caches |
-| Software | Docker Engine, Compose v2, NVIDIA Container Toolkit, driver for the CUDA 13.2 image |
+| Software | Docker Engine, Compose v2, NVIDIA Container Toolkit, driver for the CUDA 13.2 image, `hf` CLI (`pip install -U "huggingface_hub[cli]"`) |
 | Optional | GPU P2P via a patched driver; without one set `NCCL_P2P_DISABLE=1` in `.env` ([details](docs/vllm.md#gpu-to-gpu-transfers-p2p)) |
 
 ## Baseline results
