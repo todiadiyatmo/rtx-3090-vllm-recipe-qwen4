@@ -1,23 +1,26 @@
 # vLLM recipe: configuration and notes
 
-Applies to [`recipe/yml-qwen4-35b-a3b-fp8-tp4.yml`](../recipe/yml-qwen4-35b-a3b-fp8-tp4.yml) (Qwen4-35B-A3B-FP8,
-MTP n=3). How to start it: [setup-and-run.md](setup-and-run.md).
+Applies to [`recipe/yml-qwen4-35b-a3b-fp8-tp4.yml`](../recipe/yml-qwen4-35b-a3b-fp8-tp4.yml), one file for the official
+Qwen4-35B-A3B-FP8 and the Swift FP8 and Cyber FP8 fine-tunes (MTP n=3). How to start it: [setup-and-run.md](setup-and-run.md).
 
 ## Engine and topology
 
-vLLM runs from the public vLLM-org image tag **`vllm/vllm-openai:qwen4`**, digest
-`sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286` (pinned in `.env.example` and as the
-Compose default). The image is a build of upstream `f247de72` from 3–4 Dec 2026; it reports
-`0.1.dev26393+gf247de72b`, PyTorch 2.14.0+cu132, Python 3.14, and ships `sm_86` kernels. It exists because Qwen4
-support landed in the ecosystem ahead of plain nightlies; the tag predates three of the upstream fixes this recipe
-overlays, which is why [`recipe/overlay/`](../recipe/overlay/) exists. The digest is the identity: if you move the
-engine, re-pin and re-read [Patches](#patches).
+vLLM runs from the nightly **`vllm/vllm-openai:nightly-b94097132064dde40977bb3fd8d4dc211c30f623`**, digest
+`sha256:61491ab159c9dfb39994afc38e6994804bd849a2def3430406f630ba375559dc` (pinned in `.env.example` and as the
+Compose default). It reports `0.35.0rc1.dev807+gb94097132`, PyTorch 2.14.0+cu132, Python 3.14, and ships `sm_86`
+kernels. Five files from [`recipe/overlay/`](../recipe/overlay/) are mounted over it (see [Patches](#patches)).
+The digest is the identity: if you move the engine, re-pin and re-read [Patches](#patches).
+
+v1.0.0 ran the `vllm/vllm-openai:qwen4` image (upstream `f247de72`) with the O2 and P1 overlays; the measured
+results below come from that build.
 
 **Why TP4 × EP and PP1?** The FP8 checkpoint loads at ~10.11 GiB per GPU under TP4, leaving ~11 GB per 24 GiB card
 for the KV pin. Pipeline parallelism would halve the KV pool and add stage bubbles without buying memory this
 topology lacks; expert parallel keeps the MoE layers sharded across all four cards.
 
-**Checkpoint:** `Qwen/Qwen4-35B-A3B-FP8` revision `aeea6b313e3ce2b4df043194bcb0aa3a5a25ec9c` (7 Dec 2026, the
+**Checkpoints:** `ukisai/Swift-Qwen4-35B-A3B-FP8` @ `c9ab7645` and `sergiogmn/Qwen4-35B-A3B-Cyber-FP8` @ `802a9466`
+use Qwen's FP8 layout, `config.json`, `.py` files and the same MTP 1207 head, so they run with identical settings.
+Reference: `Qwen/Qwen4-35B-A3B-FP8` revision `aeea6b313e3ce2b4df043194bcb0aa3a5a25ec9c` (7 Dec 2026, the
 "MTP 1207" update). Shards 01–30 are byte-identical to earlier revisions; shards 31–33 carry a refreshed MTP head
 whose conditional acceptance at draft position 3 reaches 70–95% — the reason this recipe runs `n=3`.
 
@@ -25,7 +28,7 @@ whose conditional acceptance at draft position 3 reaches 70–95% — the reason
 
 | Setting | Value | Notes |
 |---|---|---|
-| Engine | `vllm/vllm-openai:qwen4` @ digest + 4 overlay files | Upstream build `f247de72`; overlays see [Patches](#patches) |
+| Engine | vLLM nightly `b9409713` @ digest + 5 overlay files | Overlays see [Patches](#patches) |
 | Parallelism | TP=4, PP=1, expert parallel | `--tensor-parallel-size 4 --pipeline-parallel-size 1 --enable-expert-parallel` |
 | Weights / activations | FP8 checkpoint, BF16 activations | `--dtype bfloat16` |
 | Engram / PLE table | host RAM, pinned | `--engram-config={"cpu_offload": true}`; host peaks near 58 GB |
@@ -33,7 +36,7 @@ whose conditional acceptance at draft position 3 reaches 70–95% — the reason
 | Context limit | 378,528 | `--max-model-len 378528`; native ceiling is 1,048,576. One full-length context uses ~1/4.34 of the pool; six concurrent sessions fit at ~262K each. Benchmarks in this repo were taken at 344,064 |
 | Concurrency | 6 sequences | `--max-num-seqs 6` |
 | Prefill batch budget | 1,024 tokens | `--max-num-batched-tokens 1024`, chunked prefill on |
-| Prefix caching | on | `--enable-prefix-caching --prefix-match-unit 64`; retention 640 = 2 × block size 320 with the P1 overlay |
+| Prefix caching | on | `--enable-prefix-caching --prefix-match-unit 64`, `--prefix-cache-retention-interval 0` + `--enable-mamba-shared-prefix-checkpoint` (the nightly rejects a periodic interval for hybrid Mamba models) |
 | Speculative decoding | MTP, 3 draft tokens, shared index | `--speculative-config={"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}`; gains and costs in [Measured results](#measured-results) |
 | CUDA graphs | FULL_AND_PIECEWISE + prefill capture sizes to 512 | `prefill_cudagraph_capture_token_sizes` up to 512 made cold prefill 35–45% faster for ~0.3 GiB more graph memory |
 | Indexer workspace | 128 MiB | `VLLM_SPARSE_INDEXER_MAX_LOGITS_MB=128` (the 512 MiB default does not fit the margin) |
@@ -42,7 +45,7 @@ whose conditional acceptance at draft position 3 reaches 70–95% — the reason
 | Chat template | **none** | The Qwen4 native chat encoder rejects Jinja templates; the checkpoint's built-in encoder is used. See [Known failure modes](#known-failure-modes) |
 | Parsers | reasoning `qwen4`, tools `qwen4` | `--reasoning-parser qwen4 --tool-call-parser qwen4 --enable-auto-tool-choice`; reasoning returns in a separate field |
 | Vision | on, bounded | `--limit-mm-per-prompt={"image":16}`, `--mm-processor-kwargs={"max_pixels":1048576}` |
-| Remote code | `--trust-remote-code` | The checkpoint ships its own `.py` tokenizer/chat-encoder/processor files. Acceptable for official `Qwen/` org checkpoints at a pinned revision whose `.py` files you reviewed; third-party checkpoints stay without it |
+| Remote code | `--trust-remote-code` | The checkpoint ships its own `.py` tokenizer/chat-encoder/processor files. Use only at a pinned revision whose `.py` files you reviewed. For the Swift and Cyber revisions listed here the `.py` files are byte-identical to the official Qwen ones |
 | Container | `ipc: host`, `SYS_PTRACE`, `seccomp=unconfined`, `shm_size 16gb` | Needed by the engram/PLE offload CUDA IPC path (`pidfd_getfd`); use on a trusted host |
 | Logging / restart | json-file 50 MB × 5, `restart: "no"` | Bounded logs; failures stay visible on first deployment |
 
@@ -56,29 +59,30 @@ assume the reference speeds carry over.
 
 ## Patches
 
-Four Python files from [`recipe/overlay/`](../recipe/overlay/) are bind-mounted read-only over the copies inside
-the image (mount root `/usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/`). No rebuild, no fork; the
-files keep their upstream Apache-2.0 SPDX headers.
+Five Python files from [`recipe/overlay/`](../recipe/overlay/) are bind-mounted read-only over the copies inside
+the image (in-image root `/usr/local/lib/python3.14/dist-packages/`). No rebuild, no fork; the files keep their
+upstream Apache-2.0 SPDX headers.
 
-| Overlay | Files | Upstream PRs | Effect (measured, same-session A/B) |
-|---|---|---|---|
-| O2 | `hyperconnection.py`, `hc.py` | [#71906](https://github.com/vllm-project/vllm/pull/71906), [#72079](https://github.com/vllm-project/vllm/pull/72079), [#72080](https://github.com/vllm-project/vllm/pull/72080) — merged 5–8 Dec 2026 | Triton HyperConnection kernels for `sm_8x`: cold prefill +3…+7%, decode solo +1…+1.5% |
-| P1 | `qsa.py`, `model.py` | [#72130](https://github.com/vllm-project/vllm/pull/72130) — open at release time | Packed QSA+GDN caches: block size 1088 → 320, KV pool +1.5%, cold prefill +5.5…+24.7%; 6-stream cold burst −5.8% (even when warm) |
+| Files | Upstream PRs (open at release time) | Effect |
+|---|---|---|
+| `models/qwen4_exp/common/qsa.py`, `models/qwen4_exp/nvidia/model.py` | [#72130](https://github.com/vllm-project/vllm/pull/72130) | Packed QSA+GDN caches: block size 1088 → 320, KV pool +1.5%, cold prefill +5.5…+24.7% (measured in v1.0.0 as "P1") |
+| `parser/qwen4.py`, `parser/qwen3.py` | [#73349](https://github.com/vllm-project/vllm/pull/73349), [#71944](https://github.com/vllm-project/vllm/pull/71944) | Literal `</function>` and CRLF inside tool-call arguments stay intact |
+| `renderers/qwen4.py` | [#73730](https://github.com/vllm-project/vllm/pull/73730) | `tool_reference` blocks expanded before native encoding |
 
 Notes:
 
-- The pinned image was built 3–4 Dec 2026, **before** the O2 PRs merged — hence the overlays. Any engine build
-  from 8 Dec 2026 or later already contains O2.
-- `qsa.py` also carries a small import shim for `get_default_pp_partition`, used only when PP > 1 (this recipe
-  runs PP1).
-- **Removing P1 later:** the attention block size returns to 1088 and `--prefix-cache-retention-interval` must
-  return to 2176 (2 × block). The boot log prints the block size and the KV pool; check both after any change.
+- The O2 HyperConnection kernels of v1.0.0 ([#71906](https://github.com/vllm-project/vllm/pull/71906),
+  [#72079](https://github.com/vllm-project/vllm/pull/72079), [#72080](https://github.com/vllm-project/vllm/pull/72080))
+  are part of this nightly, so they are no longer overlaid.
+- Drop each file once its PR lands in the build you run. The boot log prints the attention block size and the KV
+  pool; check both after any change.
 - Verify the mounts with `sha256sum -c` on the host and inside the container before trusting a benchmark
   (commands in [recipe/overlay/README.md](../recipe/overlay/README.md)).
 
 ## Measured results
 
-Reference configuration (O2 + P1, MTP n=3, `max-model-len` 344,064), one session on 7 Dec 2026, 4× RTX 3090 @200 W:
+v1.0.0 reference configuration (`qwen4` image, O2 + P1, official checkpoint, MTP n=3, `max-model-len` 344,064),
+one session on 7 Dec 2026, 4× RTX 3090 @200 W. Not re-measured on the nightly:
 
 | Metric | Value | Harness |
 |---|---:|---|
@@ -116,8 +120,8 @@ rig are decode speed and KV pool size, not answer quality.
 - **Adding a chat template.** The Qwen4 native renderer rejects any Jinja template: every chat completion fails
   with HTTP 400 (`VLLMValidationError: Qwen4 native chat encoding does not accept a Jinja chat template`). The
   recipe has no template flag on purpose.
-- **Retention without the matching block size.** `--prefix-cache-retention-interval` must stay 2 × the attention
-  block size: 640 with P1 (block 320), 2176 without (block 1088). The boot log prints the block size.
+- **Periodic prefix-cache retention on the nightly.** `--prefix-cache-retention-interval` > 0 fails config
+  validation for hybrid Mamba models on this nightly; keep `0` with `--enable-mamba-shared-prefix-checkpoint`.
 - **KV pin too high.** The pool is set by `--kv-cache-memory-bytes`, not by free VRAM; raising the pin shrinks
   headroom 1:1 and a too-high pin OOMs at boot or under load. Gate used on this rig: ≥ 800 MiB free per GPU under
   load (11 GB pin leaves 1,318 MiB minimum).
@@ -130,5 +134,5 @@ rig are decode speed and KV pool size, not answer quality.
   use the official FP8 checkpoint.
 - **No P2P-capable driver.** Keep `NCCL_P2P_DISABLE=0` only with a driver that supports P2P; otherwise set it to
   `1` (slower multi-GPU communication).
-- **Overlay checksum drift.** The four mounted files replace image files; after an engine update the mounts may
+- **Overlay checksum drift.** The five mounted files replace image files; after an engine update the mounts may
   shadow different content. Re-run the SHA256 verification and the boot-log checks after any image change.

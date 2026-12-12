@@ -7,11 +7,14 @@ One engine. Run everything from this repository's root. Every Compose call sets 
 
    ```bash
    pip install -U "huggingface_hub[cli]"   # provides the hf CLI used below
-   cp .env.example .env      # set VLLM_API_KEY (long random); check MODEL_DIR / HOST_PORT
+   cp .env.example .env      # set VLLM_API_KEY (long random); check MODEL_DIR / SERVED_MODEL_NAME / HOST_PORT
    mkdir -p models
    hf download Qwen/Qwen4-35B-A3B-FP8 \
      --revision aeea6b313e3ce2b4df043194bcb0aa3a5a25ec9c \
      --local-dir ./models/Qwen4-35B-A3B-FP8
+   # or one of the fine-tunes (same yml, point MODEL_DIR at it):
+   #   hf download ukisai/Swift-Qwen4-35B-A3B-FP8 --revision c9ab7645f3b6189146df38466aa398f662292976 --local-dir ./models/Swift-Qwen4-35B-A3B-FP8
+   #   hf download sergiogmn/Qwen4-35B-A3B-Cyber-FP8 --revision 802a946648f356251cec29bcc72373f0a8ad0619 --local-dir ./models/Qwen4-35B-A3B-Cyber-FP8
    ```
 
    Run long downloads inside `screen`. The container runs offline (`HF_HUB_OFFLINE=1`), so an incomplete download
@@ -22,7 +25,7 @@ One engine. Run everything from this repository's root. Every Compose call sets 
    **Do not add a chat template.** The Qwen4 native chat encoder rejects Jinja templates; a `--chat-template`
    flag makes every chat completion fail with HTTP 400. The checkpoint's built-in encoder is used as-is.
 
-2. **Overlay check** (four files are bind-mounted into the image; verify they are intact)
+2. **Overlay check** (five files are bind-mounted into the image; verify they are intact)
 
    ```bash
    (cd recipe/overlay && sha256sum -c SHA256SUMS)
@@ -35,10 +38,9 @@ One engine. Run everything from this repository's root. Every Compose call sets 
    docker compose --project-directory "$PWD" --env-file .env -f recipe/yml-qwen4-35b-a3b-fp8-tp4.yml pull vllm
    ```
 
-   The image `vllm/vllm-openai:qwen4` (~9.7 GB compressed) is published under the official `vllm` org for Qwen4
-   support; the recipe pins it by digest. If you move to another engine build, re-pin `VLLM_IMAGE` and re-check
-   the overlay story in [vllm.md](vllm.md#patches) — a build from 8 Dec 2026 or later already contains O2, and
-   one that contains #72130 must go back to `--prefix-cache-retention-interval 2176`.
+   The image is a vLLM nightly (`b9409713`, ~11.6 GB compressed), pinned by digest in `.env`. If you move to
+   another engine build, re-pin `VLLM_IMAGE` and re-check [Patches](vllm.md#patches): drop each overlay file
+   whose PR the new build already contains.
 
 4. **Start** (only on idle GPUs; nothing else may hold the four cards)
 
@@ -48,9 +50,10 @@ One engine. Run everything from this repository's root. Every Compose call sets 
    ```
 
    Boot to healthy: about 2–3 minutes with warm compile caches (137 s measured); the first boot on a machine
-   also builds CUDA graphs and takes longer. Check the log for `block_size=320` (the P1 overlay is active),
+   also builds CUDA graphs and takes longer. Check the log for `block_size=320` (the #72130 overlay is active),
    `GPU KV cache size: 1,6xx,xxx tokens`, `num_speculative_tokens: 3`, an engram/PLE line with
    `weight_device=cpu` and `pinned=True`, and the absence of OOM/traceback lines before benchmarking.
+   The fine-tunes boot and size the KV pool exactly like the official checkpoint.
 
 5. **Verify inference, not just health**
 
@@ -61,7 +64,7 @@ One engine. Run everything from this repository's root. Every Compose call sets 
    curl -fsS http://127.0.0.1:8000/health
    curl -fsS --max-time 300 http://127.0.0.1:8000/v1/chat/completions \
      -H "Authorization: Bearer $VLLM_API_KEY" -H 'Content-Type: application/json' \
-     -d '{"model":"qwen4-35b-a3b-fp8","max_tokens":4000,"messages":[{"role":"user","content":"What is 7 multiplied by 8?"}]}'
+     -d '{"model":"'"$SERVED_MODEL_NAME"'","max_tokens":4000,"messages":[{"role":"user","content":"What is 7 multiplied by 8?"}]}'
    curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/v1/models   # must be 401 without a key
    ```
 

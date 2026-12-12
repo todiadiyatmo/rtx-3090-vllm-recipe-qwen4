@@ -1,13 +1,14 @@
-# Qwen/Qwen4-35B-A3B-FP8 — the checkpoint this recipe is tuned against
-# (revision aeea6b313e3ce2b4df043194bcb0aa3a5a25ec9c, the "MTP 1207" update).
+# One file for every supported Qwen4-35B-A3B FP8 checkpoint; pick one with MODEL_DIR
+# (and SERVED_MODEL_NAME) in .env:
+#   Qwen/Qwen4-35B-A3B-FP8             @ aeea6b313e3ce2b4df043194bcb0aa3a5a25ec9c (official, MTP 1207)
+#   ukisai/Swift-Qwen4-35B-A3B-FP8     @ c9ab7645f3b6189146df38466aa398f662292976 (Swift fine-tune)
+#   sergiogmn/Qwen4-35B-A3B-Cyber-FP8  @ 802a946648f356251cec29bcc72373f0a8ad0619 (Cyber fine-tune)
+# All three share Qwen's FP8 layout and the Qwen MTP 1207 head, so the settings are identical.
 # TP4 x PP1 with expert parallel, MTP with 3 draft tokens, vision on, and NO chat
 # template: the Qwen4 native chat encoder rejects any Jinja template (every chat
-# completion would fail with HTTP 400). This is the configuration the reference
-# rig serves.
+# completion would fail with HTTP 400).
 #
-# Needs the four read-only overlay files under recipe/overlay/ (two vLLM source
-# files per patch; see recipe/overlay/README.md). Their mount targets are inside
-# the pinned image.
+# Needs the five read-only overlay files under recipe/overlay/ (see its README).
 #
 # Run from the repository root with --project-directory "$PWD" --env-file .env.
 # Separate project name; never reuse the serving stack's Compose project name.
@@ -15,9 +16,9 @@ name: rtx3090x4-qwen4-recipe
 
 services:
   vllm:
-    # Public vLLM-org image tag "qwen4" (build of upstream f247de72, CUDA 13.2,
-    # Python 3.14, sm_86 included), pinned by digest. See docs/vllm.md.
-    image: ${VLLM_IMAGE:-vllm/vllm-openai:qwen4@sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286}
+    # vLLM nightly b9409713 (11 Dec 2026, 0.35.0rc1.dev807, CUDA 13.2, Python 3.14),
+    # pinned by digest, plus the five overlay files in recipe/overlay/.
+    image: ${VLLM_IMAGE:-vllm/vllm-openai:nightly-b94097132064dde40977bb3fd8d4dc211c30f623@sha256:61491ab159c9dfb39994afc38e6994804bd849a2def3430406f630ba375559dc}
     # Fail visibly on first deployment; enable automatic restart only after testing.
     restart: "no"
     init: true
@@ -42,7 +43,7 @@ services:
               capabilities: [gpu]
     volumes:
       - type: bind
-        source: ${MODEL_DIR:?Set MODEL_DIR to a complete Qwen4-35B-A3B-FP8 checkpoint}
+        source: ${MODEL_DIR:?Set MODEL_DIR to one complete checkpoint (see .env.example)}
         target: /models/model
         read_only: true
         bind:
@@ -51,15 +52,13 @@ services:
       - ./cache/torch_compile-qwen4:/root/.cache/vllm/torch_compile_cache
       - ./cache/triton:/root/.triton/cache
       - ./cache/torch_kernels:/root/.cache/torch
-      # O2 overlay (upstream PRs #71906 + #72079 + #72080, merged 5-8 Dec 2026):
-      # Triton hyperconnection kernels for sm_8x (decode and prefill gains).
-      - ./recipe/overlay/hyperconnection.py:/usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/hyperconnection.py:ro
-      - ./recipe/overlay/hc.py:/usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/ops/hc.py:ro
-      # P1 overlay (upstream PR #72130, still open at release time): packed QSA+GDN
-      # blocks, attention block size 1088 -> 320. Keep
-      # --prefix-cache-retention-interval below at 2 x the block size (640).
-      - ./recipe/overlay/qsa.py:/usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/common/qsa.py:ro
-      - ./recipe/overlay/model.py:/usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/model.py:ro
+      # Overlay (recipe/overlay/, see its README): #72130 packed QSA+GDN
+      # blocks (block 320) and parser/renderer fixes #73349, #71944, #73730.
+      - ./recipe/overlay/vllm/models/qwen4_exp/common/qsa.py:/usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/common/qsa.py:ro
+      - ./recipe/overlay/vllm/models/qwen4_exp/nvidia/model.py:/usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/model.py:ro
+      - ./recipe/overlay/vllm/parser/qwen3.py:/usr/local/lib/python3.14/dist-packages/vllm/parser/qwen3.py:ro
+      - ./recipe/overlay/vllm/parser/qwen4.py:/usr/local/lib/python3.14/dist-packages/vllm/parser/qwen4.py:ro
+      - ./recipe/overlay/vllm/renderers/qwen4.py:/usr/local/lib/python3.14/dist-packages/vllm/renderers/qwen4.py:ro
     environment:
       VLLM_API_KEY: ${VLLM_API_KEY:?Set a nonempty VLLM_API_KEY in .env}
       VLLM_LOGGING_LEVEL: INFO
@@ -81,9 +80,9 @@ services:
       OMP_NUM_THREADS: "1"
     command:
       - /models/model
-      # The checkpoint ships its own tokenizer and chat encoder (tiktoken-based).
-      # --trust-remote-code is acceptable for checkpoints from the official Qwen/
-      # org only, at a pinned revision whose .py files you have reviewed.
+      # The checkpoint ships its own tokenizer and chat encoder (.py files). Use
+      # --trust-remote-code only at a pinned revision whose .py files you reviewed
+      # (for the three checkpoints listed in the header they are byte-identical to Qwen's).
       - --trust-remote-code
       # Engram/PLE table resident in host RAM (pinned); the host peaks near 58 GB.
       - '--engram-config={"cpu_offload": true}'
@@ -115,10 +114,11 @@ services:
       - --enable-prefix-caching
       - --prefix-match-unit
       - "64"
-      # Must stay 2 x the attention block size: 640 = 2 x 320 with the P1 overlay
-      # (2176 = 2 x 1088 without it).
+      # Nightly rejects a periodic retention interval for hybrid Mamba models;
+      # 0 plus shared-prefix checkpoints keeps prefix hits at prompt branch points.
       - --prefix-cache-retention-interval
-      - "640"
+      - "0"
+      - --enable-mamba-shared-prefix-checkpoint
       - --async-scheduling
       - --enable-prompt-tokens-details
       - --enable-chunked-prefill

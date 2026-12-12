@@ -1,52 +1,28 @@
-# recipe/overlay — four vLLM source files for the pinned `qwen4` image
+# recipe/overlay — five vLLM source files for nightly `b9409713`
 
-The recipe bind-mounts these four files read-only over the copies inside
-`vllm/vllm-openai:qwen4` (upstream build `f247de72`, Python 3.14). No image
-rebuild is involved. All four `.py` files come from vLLM (Copyright contributors
-to the vLLM project) under **Apache License 2.0** — full text in
-[`LICENSE`](LICENSE) in this folder — and are modified copies (O2/P1 patches plus
-the import shim), with their upstream SPDX headers kept.
+The recipe bind-mounts these files read-only over the copies inside
+`vllm/vllm-openai:nightly-b94097132064dde40977bb3fd8d4dc211c30f623` (Python 3.14). Paths here mirror the
+package: `vllm/...` here = `/usr/local/lib/python3.14/dist-packages/vllm/...` in the image. All files are
+modified copies of vLLM source (Copyright contributors to the vLLM project) under **Apache License 2.0**
+([`LICENSE`](LICENSE)), upstream SPDX headers kept. No image rebuild.
 
-| File here | Mounted over (inside the image) | Patch | Upstream PRs |
-|---|---|---|---|
-| `hyperconnection.py` | `vllm/models/qwen4_exp/nvidia/hyperconnection.py` | O2 | [#71906](https://github.com/vllm-project/vllm/pull/71906), [#72079](https://github.com/vllm-project/vllm/pull/72079), [#72080](https://github.com/vllm-project/vllm/pull/72080) |
-| `hc.py` | `vllm/models/qwen4_exp/nvidia/ops/hc.py` | O2 | same as above |
-| `qsa.py` | `vllm/models/qwen4_exp/common/qsa.py` | P1 | [#72130](https://github.com/vllm-project/vllm/pull/72130) (open at release time) |
-| `model.py` | `vllm/models/qwen4_exp/nvidia/model.py` | P1 | same as above |
+| File | Upstream PR (open at release time) | Effect |
+|---|---|---|
+| `vllm/models/qwen4_exp/common/qsa.py`, `vllm/models/qwen4_exp/nvidia/model.py` | [#72130](https://github.com/vllm-project/vllm/pull/72130) | Packed QSA+GDN caches: attention block size 1088 → 320, larger KV pool, faster cold prefill |
+| `vllm/parser/qwen4.py` | [#73349](https://github.com/vllm-project/vllm/pull/73349) + [#71944](https://github.com/vllm-project/vllm/pull/71944) (merged by hand) | Literal `</function>` and CRLF inside tool-call arguments stay intact |
+| `vllm/parser/qwen3.py` | [#71944](https://github.com/vllm-project/vllm/pull/71944) | Argument helpers used by the Qwen4 parser |
+| `vllm/renderers/qwen4.py` | [#73730](https://github.com/vllm-project/vllm/pull/73730) | `tool_reference` blocks are expanded before native encoding |
 
-Full in-image paths start with `/usr/local/lib/python3.14/dist-packages/`.
+The O2 overlay of v1.0.0 (HyperConnection kernels, #71906/#72079/#72080) is gone: those PRs are in this nightly.
+Drop a file once its PR lands in the nightly you run.
 
-**What each patch does** (measured on 4× RTX 3090, see [docs/vllm.md](../../docs/vllm.md#patches)):
-
-- **O2** — Triton HyperConnection kernels for `sm_8x`: up+gate-mix from 32 tokens
-  (#71906), one tile per stream + scalar injection in `hc_combine_norm` (#72079),
-  Split-K `hc_down_silu` for decode batches (#72080). Cold prefill +3…+7%,
-  decode solo +1…+1.5%. All three merged upstream 5–8 Dec 2026, i.e. they are
-  present in any vLLM build from 8 Dec 2026 or later — but NOT in the pinned
-  `qwen4` image (built 3–4 Dec 2026).
-- **P1** — `get_packed_hybrid_block_size` for packed QSA+GDN caches: attention
-  block size **1088 → 320**, which also moves the KV pool up ~1.5% and made cold
-  prefill +5.5…+24.7% (trade-off: 6-stream cold burst −5.8%, gone when the prefix
-  cache is warm). `qsa.py` also carries a small import shim for
-  `get_default_pp_partition` (only used when PP > 1, which this recipe is not).
-
-**Verify the mounts before trusting a benchmark:**
+**Verify before trusting a run:**
 
 ```bash
-sha256sum -c SHA256SUMS                      # here, on the host (inside recipe/overlay/)
+(cd recipe/overlay && sha256sum -c SHA256SUMS)       # on the host, from the repository root
 
-# from the repository root, with the service running:
 docker compose --project-directory "$PWD" --env-file .env -f recipe/yml-qwen4-35b-a3b-fp8-tp4.yml \
-  exec vllm sha256sum \
-  /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/hyperconnection.py \
-  /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/ops/hc.py \
-  /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/common/qsa.py \
-  /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/model.py
+  exec vllm sh -c 'cd /usr/local/lib/python3.14/dist-packages && sha256sum \
+  vllm/models/qwen4_exp/common/qsa.py vllm/models/qwen4_exp/nvidia/model.py \
+  vllm/parser/qwen3.py vllm/parser/qwen4.py vllm/renderers/qwen4.py'
 ```
-
-**Removing the overlays later:** the O2 pair can go away with any engine build
-that post-dates #72080 (8 Dec 2026). P1 can go away when #72130 merges. When you
-remove P1, the attention block size returns to 1088 and
-`--prefix-cache-retention-interval` **must** return to 2176 (2× block) — the
-recipe's 640 would be wrong. The boot log prints the block size and the KV pool;
-check both after any change.

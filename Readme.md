@@ -7,7 +7,8 @@ layers, MTP draft head, vision) on four 24 GiB Ampere GPUs such as the **NVIDIA 
 tensor + expert parallel (TP4 × EP), FP8 KV cache with a fixed per-GPU pin, MTP speculative decoding with three
 draft tokens, and the engram/PLE table pinned in host RAM.
 
-Everything is version-pinned (engine image and digest, checkpoint revision, four overlay files). It is not a claim
+Everything is version-pinned (engine image and digest, checkpoint revisions, five overlay files). One yml serves
+three checkpoints: the official Qwen FP8, Swift FP8 and Cyber FP8. It is not a claim
 that every engine version or every Ampere GPU can run this model.
 
 ## System requirements
@@ -16,13 +17,13 @@ that every engine version or every Ampere GPU can run this model.
 |---|---|
 | GPUs | 4× 24 GiB Ampere or newer (reference: 4× RTX 3090 @ 200 W, PCIe, no NVLink) |
 | Host RAM | **≥ 64 GiB** (peak ~58 GB with the engram/PLE table pinned in RAM) |
-| Disk (NVMe) | ~60 GB checkpoint + ~23 GiB image + compile caches |
+| Disk (NVMe) | ~60 GB per checkpoint + ~26 GB image + compile caches |
 | Software | Docker Engine, Compose v2, NVIDIA Container Toolkit, driver for the CUDA 13.2 image, `hf` CLI (`pip install -U "huggingface_hub[cli]"`) |
 | Optional | GPU P2P via a patched driver; without one set `NCCL_P2P_DISABLE=1` in `.env` ([details](docs/vllm.md#gpu-to-gpu-transfers-p2p)) |
 
 ## Baseline results
 
-Measured on the reference rig in one session (7 Dec 2026): MTP n=3, both overlays on, max-model-len 344,064
+Measured on the reference rig in one session (7 Dec 2026, v1.0.0: `qwen4` image + O2/P1 overlays, official Qwen checkpoint): MTP n=3, both overlays on, max-model-len 344,064
 (the released file ships 378,528 — boot-verified, not re-benchmarked), sampler 1.0 / 0.95 / 20 / 0,
 4× RTX 3090 @ 200 W, [club-3090](https://github.com/noonghunna/club-3090) harness.
 
@@ -49,16 +50,22 @@ per GPU buys ~1.64M tokens while leaving ~1.3 GiB VRAM headroom per card.
 its conditional acceptance at the third draft position reaches 70–95%, which is what makes a third draft token pay
 for itself: decode code +12.7% and deep-context decode +19.7…+24.5% over n=2, for a KV pool cost of 0.96%.
 
-## Recipes
+## Recipe
 
-One engine, one recipe:
+One engine, one yml: [`recipe/yml-qwen4-35b-a3b-fp8-tp4.yml`](recipe/yml-qwen4-35b-a3b-fp8-tp4.yml). TP4 × EP, FP8 KV
+pinned 11 GB/GPU, MTP 3 draft tokens, vision, **no chat template** (the Qwen4 native encoder rejects Jinja
+templates). Runs on vLLM nightly `b9409713` (digest-pinned) plus the five overlay files in
+[`recipe/overlay/`](recipe/overlay/). [Setup and run →](docs/setup-and-run.md)
 
-| Recipe | Description | How to run |
+Choose the checkpoint with `MODEL_DIR` (and `SERVED_MODEL_NAME`) in `.env`:
+
+| Checkpoint | Revision | Notes |
 |---|---|---|
-| [`recipe/yml-qwen4-35b-a3b-fp8-tp4.yml`](recipe/yml-qwen4-35b-a3b-fp8-tp4.yml) | **vLLM · Qwen4-35B-A3B-FP8** (rev `aeea6b31`). TP4 × EP, FP8 KV pinned 11 GB/GPU, MTP 3 draft tokens, vision, **no chat template** (the Qwen4 native encoder rejects Jinja templates). Runs on the public `vllm/vllm-openai:qwen4` image plus the four overlay files in [`recipe/overlay/`](recipe/overlay/). | [Setup and run →](docs/setup-and-run.md) |
+| [`Qwen/Qwen4-35B-A3B-FP8`](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8) | `aeea6b31` | Official, "MTP 1207" head |
+| [`ukisai/Swift-Qwen4-35B-A3B-FP8`](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-FP8) | `c9ab7645` | Swift fine-tune; 28 of 33 shards byte-identical to Qwen FP8; MTP head = Qwen 1207 |
+| [`sergiogmn/Qwen4-35B-A3B-Cyber-FP8`](https://huggingface.co/sergiogmn/Qwen4-35B-A3B-Cyber-FP8) | `802a9466` | Cyber fine-tune; MTP head = Qwen 1207 |
 
-The configuration above is kept exactly as published; it is the tested sample configuration, including the
-`max-model-len` the author runs in daily use on the reference rig.
+All three share Qwen's FP8 layout, `config.json` and `.py` files, so the settings are the same.
 
 ## Documentation
 
@@ -70,6 +77,10 @@ The configuration above is kept exactly as published; it is the tested sample co
 
 Version names point at the engine build the recipe was made with.
 
+- **v1.1.0 — 12 Dec 2026.** Engine moved to vLLM nightly `b9409713` (digest-pinned). One yml for three
+  checkpoints (Qwen FP8, Swift FP8, Cyber FP8). Overlays now five files: #72130 (kept), #73349, #71944, #73730;
+  O2 dropped (upstream). Prefix-cache retention 0 + shared-prefix checkpoints (the nightly rejects a periodic
+  interval for hybrid models). No new benchmark numbers; the tables above are from v1.0.0.
 - **v1.0.0 — 10 Dec 2026.** First release. Matches the configuration the author runs in daily use on the
   reference rig: image `vllm/vllm-openai:qwen4` (upstream `f247de72`, digest-pinned) with the O2 and P1 overlays, checkpoint
   `Qwen/Qwen4-35B-A3B-FP8` rev `aeea6b31` (MTP 1207), MTP n=3, max-model-len 378,528, KV pin 11 GB per GPU.
@@ -81,13 +92,18 @@ Version names point at the engine build the recipe was made with.
   [#71906](https://github.com/vllm-project/vllm/pull/71906),
   [#72079](https://github.com/vllm-project/vllm/pull/72079),
   [#72080](https://github.com/vllm-project/vllm/pull/72080),
-  [#72130](https://github.com/vllm-project/vllm/pull/72130).
+  [#72130](https://github.com/vllm-project/vllm/pull/72130),
+  [#73349](https://github.com/vllm-project/vllm/pull/73349),
+  [#71944](https://github.com/vllm-project/vllm/pull/71944),
+  [#73730](https://github.com/vllm-project/vllm/pull/73730).
+- [ukisai](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-FP8) and
+  [sergiogmn](https://huggingface.co/sergiogmn/Qwen4-35B-A3B-Cyber-FP8): the fine-tuned checkpoints.
 - [noonghunna/club-3090](https://github.com/noonghunna/club-3090): community recipes and the benchmark harness.
 - **todiadiyatmo / Tonjoo**: integration, benchmarking, validation on four RTX 3090s.
 
 ## License
 
-This repository is **MIT** (see [`LICENSE`](LICENSE)). The four files under `recipe/overlay/` are modified copies
+This repository is **MIT** (see [`LICENSE`](LICENSE)). The five files under `recipe/overlay/` are modified copies
 of vLLM source and stay under **Apache License 2.0** (full text:
 [`recipe/overlay/LICENSE`](recipe/overlay/LICENSE)) with their upstream SPDX headers. Model weights (Apache
 License 2.0, per the checkpoint's own `LICENSE`) and the `vllm/vllm-openai` image (Apache License 2.0) are not
