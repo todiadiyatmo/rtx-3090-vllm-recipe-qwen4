@@ -1,0 +1,41 @@
+# ThinkingCap FP8 + Speedy M2, four speculative tokens
+
+This is a separate profile. Keep the original K3 model directory and Compose file for rollback. Use the same four-GPU prerequisites as [setup](../../docs/setup-and-run.md). The image is pinned to `vllm/vllm-openai:nightly-b94097132064dde40977bb3fd8d4dc211c30f623@sha256:61491ab159c9dfb39994afc38e6994804bd849a2def3430406f630ba375559dc`. On that base, use the **finished files** in [overlay](../overlay/README.md), Apache-2.0, in place of reapplying moving PR heads. First the packed QSA/GDN port, then the literal closing-tag parser fix, then the CRLF helpers merged into it, then the tool-reference renderer. [SHA256SUMS](../overlay/SHA256SUMS) pins all five resulting files. Each is mounted read-only; their hashes match the corresponding files in the tested derived image. No other code overlay is required.
+
+## Inputs and CPU build
+
+From the repository root, obtain the following pinned inputs with `hf download` (check upstream licenses, storage and remote Python before use). Use clean directories outside Git. Allow ~60 GB for the output in addition to the inputs. The base reference only needs the index and shards 31–33. The complete ThinkingCap snapshot supplies the tokenizer, native encoding and backbone. The M2 conversion does not implement Speedy's vocabulary shortlist.
+
+```bash
+export DATA=/absolute/path/to/workspace
+hf download Qwen/Qwen4-35B-A3B-FP8 --revision aeea6b313e3ce2b4df043194bcb0aa3a5a25ec9c --include 'model.safetensors.index.json' 'model-0003[123]-*.safetensors' --local-dir "$DATA/ref"
+hf download bottlecapai/ThinkingCap-Qwen4-35B-A3B-FP8 --revision df738b745ac0af65476a4fa50a1e19d474e7710a --local-dir "$DATA/think"
+hf download DevDock-AI/Qwen4-35B-A3B-Speedy-MTP dense.bin dense.txt experts.bin --revision e4644e45e53b3e46ffdef4ad7208e65a9d20b808 --local-dir "$DATA/speedy"
+mkdir -p "$DATA/out"
+IMAGE=vllm/vllm-openai:nightly-b94097132064dde40977bb3fd8d4dc211c30f623@sha256:61491ab159c9dfb39994afc38e6994804bd849a2def3430406f630ba375559dc
+docker run --rm --network none --cpus 3 --memory 16g --user "$(id -u):$(id -g)" \
+  -v "$DATA:/inputs:ro" -v "$DATA/out:/out" -v "$PWD/recipe/speedy:/work:ro" \
+  --entrypoint python3 "$IMAGE" -B /work/build.py /inputs/ref /inputs/think /inputs/speedy /out/M2
+export MODEL_DIR="$DATA/out/M2"
+(cd "$MODEL_DIR" && sha256sum -c "$OLDPWD/recipe/speedy/checkpoint.sha256")
+(cd recipe/overlay && sha256sum -c SHA256SUMS)
+```
+
+`build.py` checks all three source blobs, dequantizes Q8_0, restores the reference indexer, adjusts norm offsets and requantizes 768 expert matrices to E4M3 with 128×128 FP32 scales. It checks 1,565 MTP tensors, strips old MTP from mixed shards 6–7, compares retained bytes, then rebuilds the 64,361-entry index and payload size. `order.json` preserves the reference shard order for reproducible index bytes. Expected head: 912,328,056 bytes, SHA256 `833bbbf9051a66121aa3755f8010432a3932f3467d9bbdad166e054f7dad9f6b`. A failed check means stop; use a fresh output directory for a retry.
+
+## Run and verify
+
+Prepare `.env` as in setup, with a fresh `VLLM_API_KEY` also exported in your shell. Leave `VLLM_IMAGE` unset. Use a free loopback port 18052 and idle GPUs. These commands assume Bash.
+
+```bash
+mkdir -p cache/{huggingface,torch_compile-qwen4,triton,torch_kernels}
+dc=(docker compose --project-directory "$PWD" --env-file .env -f recipe/speedy-k4.yml)
+"${dc[@]}" config -q
+"${dc[@]}" up -d vllm
+"${dc[@]}" port vllm 8000
+"${dc[@]}" exec -T vllm sh -c 'cd /usr/local/lib/python3.14/dist-packages && sha256sum -c -' < recipe/overlay/SHA256SUMS
+curl -fsS http://127.0.0.1:18052/health
+curl -fsS -H "Authorization: Bearer $VLLM_API_KEY" http://127.0.0.1:18052/v1/models
+```
+
+Check context 378528, TP4, EP, six sequences, 11 GB KV per GPU, native Qwen4 parsing (no Jinja), and four accepted positions in `/metrics` after generation. Confirm streaming, tool arguments, vision and real prefix reuse before routing traffic. To roll back, drain, run `"${dc[@]}" down`, restore the previous `MODEL_DIR` and start the original `recipe/yml-qwen4-35b-a3b-fp8-tp4.yml` per setup. Never point the old recipe at the new directory by accident.

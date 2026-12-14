@@ -1,0 +1,113 @@
+name: qwen4-speedy-k4
+
+services:
+  vllm:
+    image: ${VLLM_IMAGE:-vllm/vllm-openai:nightly-b94097132064dde40977bb3fd8d4dc211c30f623@sha256:61491ab159c9dfb39994afc38e6994804bd849a2def3430406f630ba375559dc}
+    restart: "no"
+    init: true
+    runtime: nvidia
+    ipc: host
+    cap_add: [SYS_PTRACE]
+    security_opt: [seccomp=unconfined]
+    shm_size: "16gb"
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ['0', '1', '2', '3']
+              capabilities: [gpu]
+    volumes:
+      - type: bind
+        source: ${MODEL_DIR:?Set MODEL_DIR to one complete checkpoint (see .env.example)}
+        target: /models/model
+        read_only: true
+        bind:
+          create_host_path: false
+      - ./cache/huggingface:/root/.cache/huggingface
+      - ./cache/torch_compile-qwen4:/root/.cache/vllm/torch_compile_cache
+      - ./cache/triton:/root/.triton/cache
+      - ./cache/torch_kernels:/root/.cache/torch
+      - ./recipe/overlay/vllm/models/qwen4_exp/common/qsa.py:/usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/common/qsa.py:ro
+      - ./recipe/overlay/vllm/models/qwen4_exp/nvidia/model.py:/usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/model.py:ro
+      - ./recipe/overlay/vllm/parser/qwen3.py:/usr/local/lib/python3.14/dist-packages/vllm/parser/qwen3.py:ro
+      - ./recipe/overlay/vllm/parser/qwen4.py:/usr/local/lib/python3.14/dist-packages/vllm/parser/qwen4.py:ro
+      - ./recipe/overlay/vllm/renderers/qwen4.py:/usr/local/lib/python3.14/dist-packages/vllm/renderers/qwen4.py:ro
+    environment:
+      VLLM_API_KEY: ${VLLM_API_KEY:?Set a nonempty VLLM_API_KEY in .env}
+      VLLM_LOGGING_LEVEL: INFO
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      CUDA_VISIBLE_DEVICES: "0,1,2,3"
+      VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS: "0"
+      PYTORCH_ALLOC_CONF: expandable_segments:True
+      PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+      VLLM_WORKER_MULTIPROC_METHOD: spawn
+      NCCL_CUMEM_ENABLE: "0"
+      NCCL_P2P_DISABLE: ${NCCL_P2P_DISABLE:-0}
+      NCCL_P2P_LEVEL: ${NCCL_P2P_LEVEL:-SYS}
+      NCCL_MIN_NCHANNELS: "4"
+      NCCL_MAX_NCHANNELS: "4"
+      VLLM_NO_USAGE_STATS: "1"
+      VLLM_SPARSE_INDEXER_MAX_LOGITS_MB: "128"
+      OMP_NUM_THREADS: "1"
+    command:
+      - /models/model
+      - --trust-remote-code
+      - '--engram-config={"cpu_offload": true}'
+      - --served-model-name
+      - ${SERVED_MODEL_NAME:-qwen4-35b-a3b-fp8}
+      - --dtype
+      - bfloat16
+      - --tensor-parallel-size
+      - "4"
+      - --pipeline-parallel-size
+      - "1"
+      - --enable-expert-parallel
+      - --max-model-len
+      - "378528"
+      - --kv-cache-memory-bytes
+      - "11000000000"
+      - --max-num-seqs
+      - "6"
+      - --max-num-batched-tokens
+      - "1024"
+      - --kv-cache-dtype
+      - fp8_e4m3
+      - --enable-prefix-caching
+      - --prefix-match-unit
+      - "64"
+      - --prefix-cache-retention-interval
+      - "0"
+      - --enable-mamba-shared-prefix-checkpoint
+      - --async-scheduling
+      - --enable-prompt-tokens-details
+      - --enable-chunked-prefill
+      - --disable-custom-all-reduce
+      - '--speculative-config={"method":"mtp","num_speculative_tokens":4,"index_share_for_mtp_iteration":true}'
+      - '--compilation-config={"cudagraph_mode": "FULL_AND_PIECEWISE", "prefill_cudagraph_capture_token_sizes": [1,2,3,4,6,8,12,16,24,32,40,48,64,128,256,512]}'
+      - '--override-generation-config={"temperature":1.0,"top_p":0.95,"top_k":20,"min_p":0.0}'
+      - '--limit-mm-per-prompt={"image": 16}'
+      - '--mm-processor-kwargs={"max_pixels": 1048576}'
+      - --reasoning-parser
+      - qwen4
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - qwen4
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+    ports:
+      - "127.0.0.1:18052:8000"
+    healthcheck:
+      test: [CMD, curl, -sf, http://localhost:8000/health]
+      interval: 15s
+      timeout: 5s
+      retries: 120
+      start_period: 2400s

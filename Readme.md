@@ -1,5 +1,7 @@
 # Qwen4-35B-A3B-FP8 on 4× RTX 3090
 
+**Additional profile:** [ThinkingCap FP8 + Speedy M2 K4](recipe/speedy/README.md) — pinned CPU build, hashes, separate Compose and rollback. The measurements below describe the original profile.
+
 ![Qwen4-35B-A3B-FP8 on 4× RTX 3090: config, hardware and results](docs/img/summary.svg)
 
 Recipes for running **Qwen4-35B-A3B** (35B MoE, hybrid attention with a sparse QSA indexer and GDN linear-attention
