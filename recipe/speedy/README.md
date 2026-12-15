@@ -38,4 +38,4 @@ curl -fsS http://127.0.0.1:18052/health
 curl -fsS -H "Authorization: Bearer $VLLM_API_KEY" http://127.0.0.1:18052/v1/models
 ```
 
-Check context 378528, TP4, EP, six sequences, 11 GB KV per GPU, native Qwen4 parsing (no Jinja), and four accepted positions in `/metrics` after generation. Confirm streaming, tool arguments, vision and real prefix reuse before routing traffic. To roll back, drain, run `"${dc[@]}" down`, restore the previous `MODEL_DIR` and start the original `recipe/yml-qwen4-35b-a3b-fp8-tp4.yml` per setup. Never point the old recipe at the new directory by accident.
+Check context 378528, TP4, EP, six sequences, **8 GB KV per GPU**, 8192 batched tokens, native Qwen4 parsing (no Jinja), and four accepted positions in `/metrics` after generation. Confirm streaming, tool arguments, vision and real prefix reuse before routing traffic. For the previous K4 settings, see [C8 rollback](../../docs/gdn.md). To switch heads, drain, run `"${dc[@]}" down`, restore the Qwen 1207 `MODEL_DIR` and start `recipe/yml-qwen4-35b-a3b-fp8-tp4.yml` per setup.

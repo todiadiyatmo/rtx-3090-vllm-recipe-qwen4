@@ -58,6 +58,8 @@ services:
       VLLM_NO_USAGE_STATS: "1"
       VLLM_SPARSE_INDEXER_MAX_LOGITS_MB: "128"
       OMP_NUM_THREADS: "1"
+      # C8: request CP only for eligible SM86 prefill steps. See docs/gdn.md.
+      VLLM_EXPERIMENTAL_GDN_SM86_CP: "1"
     command:
       - /models/model
       - --trust-remote-code
@@ -74,11 +76,11 @@ services:
       - --max-model-len
       - "378528"
       - --kv-cache-memory-bytes
-      - "11000000000"
+      - "8000000000"
       - --max-num-seqs
       - "6"
       - --max-num-batched-tokens
-      - "1024"
+      - "8192"
       - --kv-cache-dtype
       - fp8_e4m3
       - --enable-prefix-caching

@@ -14,6 +14,8 @@ modified copies of vLLM source (Copyright contributors to the vLLM project) unde
 | `vllm/renderers/qwen4.py` | [#73730](https://github.com/vllm-project/vllm/pull/73730) | `tool_reference` blocks are expanded before native encoding |
 | `vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py`, `vllm/v1/attention/backends/gdn_attn.py` | [#63284](https://github.com/vllm-project/vllm/pull/63284) at `f50484bbc4c5fd3b018340e7fb520a66899c50bc`, applied to `b9409713` | [FlashInfer SM8.x GDN prefill and metadata](../../docs/gdn.md) |
 
+The GDN attention file also includes the local C8 experiment, **not part of #63284**. Only the Speedy K4 Compose sets `VLLM_EXPERIMENTAL_GDN_SM86_CP=1`. This is an opt-in request, not proof of dispatch.
+
 The O2 overlay of v1.0.0 (HyperConnection kernels, #71906/#72079/#72080) is gone: those PRs are in this nightly.
 Drop a file once its PR lands in the nightly you run.
 

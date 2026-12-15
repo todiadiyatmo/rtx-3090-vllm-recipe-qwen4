@@ -52,7 +52,7 @@ for itself: decode code +12.7% and deep-context decode +19.7…+24.5% over n=2, 
 
 ## Recipe
 
-Both profiles use nightly `b9409713`, [seven read-only overlays](recipe/overlay/), TP4 × EP, FP8 KV pinned at 11 GB/GPU, vision and native Qwen4 encoding (no Jinja). [Setup and run](docs/setup-and-run.md).
+Both profiles use nightly `b9409713`, [seven read-only overlays](recipe/overlay/), TP4 × EP, vision and native Qwen4 encoding (no Jinja). Qwen K3 uses 11 GB KV/GPU with a 1,024-token budget. Speedy K4 uses [C8](docs/gdn.md): 8 GB KV/GPU, 8,192 tokens per step and **six** sequences. [Setup and run](docs/setup-and-run.md).
 
 Choose the checkpoint with `MODEL_DIR` (and `SERVED_MODEL_NAME`) in `.env`:
 
@@ -80,7 +80,7 @@ Changing K alone does not swap weights. All eight combinations passed a tensor-s
 
 Version names point at the engine build the recipe was made with.
 
-- **Unreleased — 15 Dec 2026.** ThinkingCap, two MTP choices, a cross-backbone head graft utility and FlashInfer GDN overlays. No new end-to-end throughput claim.
+- **Unreleased — 15 Dec 2026.** ThinkingCap, two MTP choices, a cross-backbone head graft utility and FlashInfer GDN overlays. Speedy K4 now uses C8; the explicit CP branch remains experimental.
 
 - **v1.1.0 — 12 Dec 2026.** Engine moved to vLLM nightly `b9409713` (digest-pinned). One yml for three
   checkpoints (Qwen FP8, Swift FP8, Cyber FP8). Overlays now five files: #72130 (kept), #73349, #71944, #73730;

@@ -2992,6 +2992,21 @@ class QwenGatedDeltaNetAttention(GatedDeltaNetAttention):
                 self._checkpoint_buffer_spec
             )
             state_checkpoints = state_checkpoints[: plan.num_checkpoints]
+        # Task 53 scratch only: single full, non-checkpoint prefill on TP4.
+        force_cp = (
+            use_cp and plan is None and attn_metadata.checkpoint is None
+            and attn_metadata.num_prefills == 1
+            and attn_metadata.num_prefill_tokens == 8192
+            and attn_metadata.num_actual_tokens == 8192
+            and attn_metadata.num_decodes == attn_metadata.num_spec_decodes == 0
+            and os.getenv("VLLM_EXPERIMENTAL_GDN_SM86_CP") == "1"
+            and current_platform.is_device_capability(86)
+            and self.tp_size == 4
+            and q.shape == k.shape == (1, 8192, 4, 128)
+            and v.shape == (1, 8192, 8, 128)
+            and q.dtype == k.dtype == v.dtype == torch.bfloat16
+            and (output is None or (output.is_contiguous() and output.dtype == v.dtype))
+        )
         core_out, _ = fi_chunk_gated_delta_rule(
             q=q,
             k=k,
@@ -3002,7 +3017,7 @@ class QwenGatedDeltaNetAttention(GatedDeltaNetAttention):
             output_final_state=True,
             cu_seqlens=attn_metadata.prefill_query_start_loc,
             use_qk_l2norm_in_kernel=False,
-            use_cp="auto" if use_cp else False,
+            use_cp=True if force_cp else ("auto" if use_cp else False),
             output=output,
             state_checkpoints=state_checkpoints,
             checkpoint_cu_starts=None if plan is None else plan.cu_starts,
@@ -3012,6 +3027,8 @@ class QwenGatedDeltaNetAttention(GatedDeltaNetAttention):
             output_state_indices=write_indices,
             cu_seqlens_cpu=attn_metadata.prefill_query_start_loc_cpu,
         )
+        if force_cp:
+            logger.info_once("Task53 CP completed SM86 GDN 8192")
         if plan is None:
             return core_out
         assert attn_metadata.checkpoint is not None
