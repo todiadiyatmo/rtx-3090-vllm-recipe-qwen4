@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1254 630" role="img" aria-labelledby="ti de" font-family="system-ui,-apple-system,'Segoe UI',Inter,sans-serif">
-<title id="ti">Baseline throughput - Qwen4-35B-A3B-FP8 on 4x RTX 3090</title>
-<desc id="de">Throughput chart measured on the reference rig. Decode tok/s: solo narrative 193.9, solo code 260.5, at 10K context 262.9, at 50K context 262.7, at 100K context 248.7, six streams cold 313.0, six streams hot 779.3. Cold prefill tok/s: 10K prompt 6,444, 50K prompt 6,074, 100K prompt 5,917. Time to first token short prompt: 71 ms narrative / 74 ms code. Session 7 Dec 2026, MTP n=3, overlays O2+P1, club-3090 harness, measured at max-model-len 344,064; the released recipe ships 378,528.</desc>
+<title id="ti">ThinkingCap Qwen4 FP8 · C8 throughput on four RTX 3090 GPUs</title>
+<desc id="de">Single-stream decode and cold prefill in tokens per second at 10K, 50K and 100K prompt lengths. Live rates below are from a separate sample of 24 completed requests.</desc>
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
 <stop offset="0" stop-color="#05090f"/>
@@ -33,58 +33,45 @@
 <rect width="1254" height="630" fill="url(#bg)"/>
 <path d="M0 510 C 320 486 560 580 860 544 C 1040 524 1160 566 1254 530" fill="none" stroke="url(#waveg)" stroke-width="5" opacity="0.55" filter="url(#glow)"/>
 <path d="M1254 40 C 1120 90 1180 190 1254 220" fill="none" stroke="url(#waveg)" stroke-width="3" opacity="0.5" filter="url(#softglow)"/>
-<text x="60" y="72" font-size="34" font-weight="700" fill="#f5f7fa">Baseline throughput<tspan fill="#3ddc6a"> - Qwen4-35B-A3B-FP8 on 4x RTX 3090</tspan></text>
-<text x="62" y="106" font-size="18" fill="#8fa3b8">Single stream unless noted. Reference rig: 4x RTX 3090 @ 200 W, PCIe, no NVLink.</text>
-<rect x="60" y="140" width="560" height="360" rx="18" fill="url(#cardg)" stroke="#28405a" stroke-width="1.5"/>
-<text x="92" y="184" font-size="21" font-weight="700" fill="#dbe4ee">Decode (tok/s)</text>
-<g font-size="15" fill="#8296ab" text-anchor="end">
-<text x="218" y="233">solo narrative</text>
-<text x="218" y="275">solo code</text>
-<text x="218" y="317">@10K context</text>
-<text x="218" y="359">@50K context</text>
-<text x="218" y="401">@100K context</text>
-<text x="218" y="443">6 streams, cold</text>
-<text x="218" y="485">6 streams, hot</text>
-</g>
-<g filter="url(#softglow)">
-<rect x="232" y="217" width="58.2" height="20" rx="4" fill="url(#barG)"/>
-<rect x="232" y="259" width="78.2" height="20" rx="4" fill="url(#barG)"/>
-<rect x="232" y="301" width="78.9" height="20" rx="4" fill="url(#barG)"/>
-<rect x="232" y="343" width="78.8" height="20" rx="4" fill="url(#barG)"/>
-<rect x="232" y="385" width="74.6" height="20" rx="4" fill="url(#barG)"/>
-<rect x="232" y="427" width="93.9" height="20" rx="4" fill="url(#barG)"/>
-<rect x="232" y="469" width="233.8" height="20" rx="4" fill="url(#barG)"/>
-</g>
-<g font-size="16" font-weight="700" fill="#eef3f8">
-<text x="300" y="233">193.9</text>
-<text x="320" y="275">260.5</text>
-<text x="321" y="317">262.9</text>
-<text x="321" y="359">262.7</text>
-<text x="317" y="401">248.7</text>
-<text x="336" y="443">313.0</text>
-<text x="476" y="485">779.3</text>
-</g>
-<rect x="634" y="140" width="560" height="360" rx="18" fill="url(#cardg)" stroke="#28405a" stroke-width="1.5"/>
-<text x="666" y="184" font-size="21" font-weight="700" fill="#dbe4ee">Cold prefill (tok/s)</text>
-<g font-size="15" fill="#8296ab" text-anchor="end">
-<text x="800" y="233">10K prompt</text>
-<text x="800" y="275">50K prompt</text>
-<text x="800" y="317">100K prompt</text>
-</g>
-<g filter="url(#softglow)">
-<rect x="814" y="217" width="227.4" height="20" rx="4" fill="url(#barG)"/>
-<rect x="814" y="259" width="214.4" height="20" rx="4" fill="url(#barG)"/>
-<rect x="814" y="301" width="208.8" height="20" rx="4" fill="url(#barG)"/>
-</g>
-<g font-size="16" font-weight="700" fill="#eef3f8">
-<text x="1051" y="233">6,444</text>
-<text x="1038" y="275">6,074</text>
-<text x="1033" y="317">5,917</text>
-</g>
-<text x="666" y="380" font-size="15" fill="#8296ab">Time to first token (short prompt):</text>
-<text x="666" y="412" font-size="24" font-weight="800" fill="#5ff0f5">71 ms<tspan fill="#8fa3b8" font-weight="600" font-size="18"> narrative / </tspan>74 ms<tspan fill="#8fa3b8" font-weight="600" font-size="18"> code</tspan></text>
-<line x1="60" y1="520" x2="1194" y2="520" stroke="#182a3d" stroke-width="1"/>
-<text x="60" y="558" font-size="14" fill="#6d8093">Session 7 Dec 2026, MTP n=3, overlays O2+P1, harness: club-3090 scripts (bench / hotcold / probe-parallel).</text>
-<text x="60" y="580" font-size="14" fill="#6d8093">Measured at max-model-len 344,064; the released recipe ships 378,528 (boot-verified, not re-benchmarked).</text>
-<text x="60" y="602" font-size="14" fill="#6d8093">6-stream rows are aggregate tok/s over six concurrent requests.</text>
+<text x="60" y="68" font-size="36" fill="#f5f7fa" font-weight="700" text-anchor="start">ThinkingCap Qwen4 FP8</text>
+<text x="1194" y="66" font-size="28" fill="#3ddc6a" font-weight="700" text-anchor="end">Speedy K4 · C8</text>
+<text x="60" y="106" font-size="19" fill="#abc1d6" font-weight="500" text-anchor="start">4× RTX 3090  ·  TP4 × EP  ·  One cold request per prompt length  ·  512 output tokens</text>
+<rect x="60" y="140" width="556" height="283" rx="18" fill="url(#cardg)" stroke="#28405a"/>
+<text x="90" y="187" font-size="26" fill="#38e0e8" font-weight="700" text-anchor="start">Decode</text>
+<text x="584" y="186" font-size="18" fill="#a9bed2" font-weight="500" text-anchor="end">tok/s</text>
+<text x="90" y="246" font-size="20" fill="#b6cada" font-weight="600" text-anchor="start">10K</text>
+<rect x="166" y="229" width="300" height="16" rx="5" fill="#192e40"/>
+<rect x="166" y="229" width="279.55" height="16" rx="5" fill="#38e0e8"/>
+<text x="584" y="246" font-size="23" fill="#f5f7fa" font-weight="700" text-anchor="end">335.46</text>
+<text x="90" y="310" font-size="20" fill="#b6cada" font-weight="600" text-anchor="start">50K</text>
+<rect x="166" y="293" width="300" height="16" rx="5" fill="#192e40"/>
+<rect x="166" y="293" width="270.75" height="16" rx="5" fill="#38e0e8"/>
+<text x="584" y="310" font-size="23" fill="#f5f7fa" font-weight="700" text-anchor="end">324.90</text>
+<text x="90" y="374" font-size="20" fill="#b6cada" font-weight="600" text-anchor="start">100K</text>
+<rect x="166" y="357" width="300" height="16" rx="5" fill="#192e40"/>
+<rect x="166" y="357" width="219.62" height="16" rx="5" fill="#38e0e8"/>
+<text x="584" y="374" font-size="23" fill="#f5f7fa" font-weight="700" text-anchor="end">263.55</text>
+<rect x="638" y="140" width="556" height="283" rx="18" fill="url(#cardg)" stroke="#28405a"/>
+<text x="668" y="187" font-size="26" fill="#3ddc6a" font-weight="700" text-anchor="start">Cold prefill</text>
+<text x="1162" y="186" font-size="18" fill="#a9bed2" font-weight="500" text-anchor="end">tok/s</text>
+<text x="668" y="246" font-size="20" fill="#b6cada" font-weight="600" text-anchor="start">10K</text>
+<rect x="744" y="229" width="300" height="16" rx="5" fill="#192e40"/>
+<rect x="744" y="229" width="293.15" height="16" rx="5" fill="#3ddc6a"/>
+<text x="1162" y="246" font-size="23" fill="#f5f7fa" font-weight="700" text-anchor="end">8,795</text>
+<text x="668" y="310" font-size="20" fill="#b6cada" font-weight="600" text-anchor="start">50K</text>
+<rect x="744" y="293" width="300" height="16" rx="5" fill="#192e40"/>
+<rect x="744" y="293" width="288.40" height="16" rx="5" fill="#3ddc6a"/>
+<text x="1162" y="310" font-size="23" fill="#f5f7fa" font-weight="700" text-anchor="end">8,652</text>
+<text x="668" y="374" font-size="20" fill="#b6cada" font-weight="600" text-anchor="start">100K</text>
+<rect x="744" y="357" width="300" height="16" rx="5" fill="#192e40"/>
+<rect x="744" y="357" width="275.89" height="16" rx="5" fill="#3ddc6a"/>
+<text x="1162" y="374" font-size="23" fill="#f5f7fa" font-weight="700" text-anchor="end">8,277</text>
+<rect x="60" y="449" width="1134" height="97" rx="16" fill="#0d1d2b" stroke="#28405a"/>
+<text x="90" y="488" font-size="22" fill="#eaf5ff" font-weight="700" text-anchor="start">Production sample</text>
+<text x="90" y="519" font-size="17" fill="#abc1d6" font-weight="500" text-anchor="start">24 completed requests</text>
+<text x="500" y="485" font-size="17" fill="#abc1d6" font-weight="500" text-anchor="start">Decode</text>
+<text x="500" y="521" font-size="26" fill="#eaf5ff" font-weight="700" text-anchor="start">191.78 tok/s</text>
+<text x="864" y="485" font-size="17" fill="#abc1d6" font-weight="500" text-anchor="start">Prefill</text>
+<text x="864" y="521" font-size="26" fill="#eaf5ff" font-weight="700" text-anchor="start">6,057.07 tok/s</text>
+<text x="60" y="592" font-size="18" fill="#abc1d6" font-weight="500" text-anchor="start">15 Dec 2026  ·  Live rates use server-side phase times and exclude cached prompt tokens.</text>
 </svg>

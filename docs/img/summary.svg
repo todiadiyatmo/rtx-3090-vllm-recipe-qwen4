@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1254 1254" role="img" aria-labelledby="ti de" font-family="system-ui,-apple-system,'Segoe UI',Inter,sans-serif">
-<title id="ti">Qwen4-35B FP8 benchmark summary: configuration, hardware and results</title>
-<desc id="de">Summary card of a vLLM inference benchmark. Config: Qwen4-35B-A3B FP8, vLLM 0.1.dev26393 (f247de72), image vllm/vllm-openai:qwen4, MTP 3 draft tokens, KV cache 1.63M tokens FP8, context max 344K tokens, parallel TP4 x EP. Hardware: AMD EPYC 7252, 128 GB RAM, 4x RTX 3090 at 200 W, P2P enabled. Results: cold prefill 100K 5,917 tokens per second, decode prose 193.9 and code 260.5 tokens per second, time to first token on a short prompt 71 ms. Measured 7 Dec 2026 with the club-3090 harness at max-model-len 344,064.</desc>
+<title id="ti">ThinkingCap Qwen4 FP8 · Speedy K4 · C8 on 4× RTX 3090</title>
+<desc id="de">15 Dec 2026. Single-stream synthetic prompts, one sample per length. Cold prefill at 100K: 8,277 tok/s. Decode at 10K, 50K and 100K: 335.46, 324.90 and 263.55 tok/s. KV capacity 1,184,213 tokens; context limit 378,528.</desc>
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
 <stop offset="0" stop-color="#05090f"/>
@@ -79,18 +79,18 @@
 <g font-size="19" fill="#8296ab">
 <text x="138" y="356">Model</text>
 <text x="138" y="414">vLLM</text>
-<text x="138" y="472">Image</text>
+<text x="138" y="472">Batch</text>
 <text x="138" y="530">MTP</text>
 <text x="138" y="588">KV Cache</text>
 <text x="138" y="646">CTX (Max)</text>
 </g>
 <g font-size="20" font-weight="600" fill="#eef3f8">
-<text x="270" y="356">Qwen4-35B-A3B FP8</text>
-<text x="270" y="414">0.1.dev26393 (f247de72)</text>
-<text x="270" y="472">vllm/vllm-openai:qwen4</text>
-<text x="270" y="530">3 draft tokens</text>
-<text x="270" y="588">1.63M tokens (FP8)</text>
-<text x="270" y="646">344K tokens</text>
+<text x="270" y="356">ThinkingCap Qwen4 FP8</text>
+<text x="270" y="414">b9409713 · FlashInfer</text>
+<text x="270" y="472">8,192 tokens · 6 seq.</text>
+<text x="270" y="530">Speedy M2 · 4 drafts</text>
+<text x="270" y="588">1,184,213 tokens (FP8)</text>
+<text x="270" y="646">378,528 tokens</text>
 </g>
 <g stroke="#182a3d" stroke-width="1">
 <line x1="104" y1="378" x2="576" y2="378"/>
@@ -163,27 +163,28 @@
 <path d="M692 392 l16 9 16 -9"/>
 </g>
 <text x="742" y="392" font-size="24" font-weight="700" fill="#eafff0" letter-spacing="1.5">PREFILL COLD 100K</text>
-<text x="712" y="492" font-size="68" font-weight="800" fill="#3ddc6a" filter="url(#softglow)">5,917</text>
+<text x="712" y="492" font-size="68" font-weight="800" fill="#3ddc6a" filter="url(#softglow)">8,277</text>
 <text x="942" y="492" font-size="26" fill="#7fd89a">tok/s</text>
 <rect x="676" y="556" width="476" height="196" rx="16" fill="#07161f" fill-opacity="0.55" stroke="#38bdf0" stroke-width="2" filter="url(#softglow)"/>
 <g filter="url(#softglow)">
 <path d="M712 592 l-14 24 h11 l-7 22 20 -27 h-11 z" fill="none" stroke="#38e0e8" stroke-width="2.2"/>
 </g>
 <text x="742" y="618" font-size="24" font-weight="700" fill="#e6f6ff" letter-spacing="1.5">DECODE</text>
-<text x="712" y="680" font-size="26" font-weight="600" fill="#38e0e8">Prose</text>
-<text x="816" y="680" font-size="34" font-weight="800" fill="#eafcff">193.9</text>
-<text x="946" y="680" font-size="22" fill="#9fd8ea">tok/s</text>
-<text x="712" y="728" font-size="26" font-weight="600" fill="#38e0e8">Code</text>
-<text x="816" y="728" font-size="34" font-weight="800" fill="#eafcff">260.5</text>
-<text x="946" y="728" font-size="22" fill="#9fd8ea">tok/s</text>
+<text x="712" y="680" font-size="26" font-weight="600" fill="#38e0e8">10K</text>
+<text x="816" y="680" font-size="34" font-weight="800" fill="#eafcff">335.46</text>
+<text x="975" y="680" font-size="22" fill="#9fd8ea">tok/s</text>
+<text x="712" y="728" font-size="26" font-weight="600" fill="#38e0e8">50K</text>
+<text x="816" y="728" font-size="34" font-weight="800" fill="#eafcff">324.90</text>
+<text x="975" y="728" font-size="22" fill="#9fd8ea">tok/s</text>
 <rect x="676" y="782" width="476" height="196" rx="16" fill="#071a20" fill-opacity="0.55" stroke="#38e0e8" stroke-width="2" filter="url(#softglow)"/>
 <g stroke="#38e0e8" stroke-width="2.2" fill="none">
 <circle cx="710" cy="822" r="10"/>
 <line x1="710" y1="822" x2="710" y2="815"/>
 <line x1="710" y1="808" x2="710" y2="805"/>
 </g>
-<text x="742" y="844" font-size="24" font-weight="700" fill="#e8feff" letter-spacing="1">TTFT SHORT PROMPT</text>
-<text x="712" y="942" font-size="68" font-weight="800" fill="#5ff0f5" filter="url(#softglow)">71 ms</text>
+<text x="742" y="844" font-size="24" font-weight="700" fill="#e8feff" letter-spacing="1">DECODE AT 100K</text>
+<text x="712" y="942" font-size="60" font-weight="800" fill="#5ff0f5" filter="url(#softglow)">263.55</text>
+<text x="965" y="942" font-size="22" fill="#9fd8ea">tok/s</text>
 <g stroke="#1c7f8c" stroke-width="2.5" fill="none" opacity="0.85">
 <path d="M1030 968 a58 58 0 0 1 116 0"/>
 <line x1="1030" y1="968" x2="1038" y2="968"/>
@@ -194,5 +195,5 @@
 <line x1="1088" y1="968" x2="1120" y2="934"/>
 </g>
 </g>
-<text x="627" y="1084" font-size="17" fill="#6d8093" text-anchor="middle">Measured 7 Dec 2026 · club-3090 harness · max-model-len 344,064 (release: 378,528)</text>
+<text x="627" y="1084" font-size="18" fill="#99aec2" text-anchor="middle">15 Dec 2026 · C8 · One cold request per prompt length · 512 output tokens</text>
 </svg>

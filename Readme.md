@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B-FP8 on 4× RTX 3090
 
-**Choose one of four backbones and one of two MTP heads** in the [recipe table](#recipe). [Build and verify the head](docs/heads.md) before selecting its Compose file. The historical throughput chart below is for the original Qwen K3 profile.
+**Choose one of four backbones and one of two MTP heads** in the [recipe table](#recipe). [Build and verify the head](docs/heads.md) before selecting its Compose file. The charts show ThinkingCap FP8 with Speedy K4 on the C8 profile.
 
 ![Qwen4-35B-A3B-FP8 on 4× RTX 3090: config, hardware and results](docs/img/summary.svg)
 
@@ -21,7 +21,13 @@ that every engine version or every Ampere GPU can run this model.
 | Software | Docker Engine, Compose v2, NVIDIA Container Toolkit, driver for the CUDA 13.2 image, `hf` CLI (`pip install -U "huggingface_hub[cli]"`) |
 | Optional | GPU P2P via a patched driver; without one set `NCCL_P2P_DISABLE=1` in `.env` ([details](docs/vllm.md#gpu-to-gpu-transfers-p2p)) |
 
-## Baseline results
+## ThinkingCap FP8 · Speedy K4 throughput
+
+![C8 on 4× RTX 3090: cold prefill and decode at 10K, 50K and 100K, plus a separate live sample](docs/img/baseline-tps.svg)
+
+15 Dec 2026 · One cold request per prompt length, 512 output tokens each. The separate live sample covers 24 completed requests including deployment checks. It uses server-side phase times and excludes cached prompt tokens. [Configuration and measurement limits](docs/gdn.md).
+
+## Historical baseline · Qwen K3
 
 Measured on the reference rig in one session (7 Dec 2026, v1.0.0: `qwen4` image + O2/P1 overlays, official Qwen checkpoint): MTP n=3, both overlays on, max-model-len 344,064
 (the released file ships 378,528 — boot-verified, not re-benchmarked), sampler 1.0 / 0.95 / 20 / 0,
@@ -38,8 +44,6 @@ Measured on the reference rig in one session (7 Dec 2026, v1.0.0: `qwen4` image 
 | MTP acceptance, tool calls (mean tokens/step, ceiling 4.0) | 3.65 |
 | Tool-call correctness | 60/60 streaming requests |
 | Boot to healthy | ~2.3 min |
-
-![Baseline throughput](docs/img/baseline-tps.svg)
 
 **FP8 KV on Ampere.** The attention KV is stored as FP8 e4m3, about half the bytes per token of FP16. Ampere has
 no native FP8 math, so the kernel decodes the bytes to BF16 inside attention; quality measured on par with BF16 KV.
