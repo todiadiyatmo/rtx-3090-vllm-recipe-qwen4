@@ -1,4 +1,4 @@
-# recipe/overlay — five vLLM source files for nightly `b9409713`
+# recipe/overlay — seven vLLM source files for nightly `b9409713`
 
 The recipe bind-mounts these files read-only over the copies inside
 `vllm/vllm-openai:nightly-b94097132064dde40977bb3fd8d4dc211c30f623` (Python 3.14). Paths here mirror the
@@ -12,6 +12,7 @@ modified copies of vLLM source (Copyright contributors to the vLLM project) unde
 | `vllm/parser/qwen4.py` | [#73349](https://github.com/vllm-project/vllm/pull/73349) + [#71944](https://github.com/vllm-project/vllm/pull/71944) (merged by hand) | Literal `</function>` and CRLF inside tool-call arguments stay intact |
 | `vllm/parser/qwen3.py` | [#71944](https://github.com/vllm-project/vllm/pull/71944) | Argument helpers used by the Qwen4 parser |
 | `vllm/renderers/qwen4.py` | [#73730](https://github.com/vllm-project/vllm/pull/73730) | `tool_reference` blocks are expanded before native encoding |
+| `vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py`, `vllm/v1/attention/backends/gdn_attn.py` | [#63284](https://github.com/vllm-project/vllm/pull/63284) at `f50484bbc4c5fd3b018340e7fb520a66899c50bc`, applied to `b9409713` | [FlashInfer SM8.x GDN prefill and metadata](../../docs/gdn.md) |
 
 The O2 overlay of v1.0.0 (HyperConnection kernels, #71906/#72079/#72080) is gone: those PRs are in this nightly.
 Drop a file once its PR lands in the nightly you run.

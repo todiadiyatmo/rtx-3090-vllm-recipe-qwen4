@@ -1,16 +1,14 @@
 # Qwen4-35B-A3B-FP8 on 4× RTX 3090
 
-**Additional profile:** [ThinkingCap FP8 + Speedy M2 K4](recipe/speedy/README.md) — pinned CPU build, hashes, separate Compose and rollback. The measurements below describe the original profile.
+**Choose one of four backbones and one of two MTP heads** in the [recipe table](#recipe). [Build and verify the head](docs/heads.md) before selecting its Compose file. The historical throughput chart below is for the original Qwen K3 profile.
 
 ![Qwen4-35B-A3B-FP8 on 4× RTX 3090: config, hardware and results](docs/img/summary.svg)
 
 Recipes for running **Qwen4-35B-A3B** (35B MoE, hybrid attention with a sparse QSA indexer and GDN linear-attention
 layers, MTP draft head, vision) on four 24 GiB Ampere GPUs such as the **NVIDIA RTX 3090**, with vLLM:
-tensor + expert parallel (TP4 × EP), FP8 KV cache with a fixed per-GPU pin, MTP speculative decoding with three
-draft tokens, and the engram/PLE table pinned in host RAM.
+tensor + expert parallel (TP4 × EP), FP8 KV cache with a fixed per-GPU pin, original Qwen MTP (K3) or Speedy M2 (K4), and the engram/PLE table pinned in host RAM.
 
-Everything is version-pinned (engine image and digest, checkpoint revisions, five overlay files). One yml serves
-three checkpoints: the official Qwen FP8, Swift FP8 and Cyber FP8. It is not a claim
+The engine digest, checkpoint revisions and seven overlay files are pinned. It is not a claim
 that every engine version or every Ampere GPU can run this model.
 
 ## System requirements
@@ -54,10 +52,7 @@ for itself: decode code +12.7% and deep-context decode +19.7…+24.5% over n=2, 
 
 ## Recipe
 
-One engine, one yml: [`recipe/yml-qwen4-35b-a3b-fp8-tp4.yml`](recipe/yml-qwen4-35b-a3b-fp8-tp4.yml). TP4 × EP, FP8 KV
-pinned 11 GB/GPU, MTP 3 draft tokens, vision, **no chat template** (the Qwen4 native encoder rejects Jinja
-templates). Runs on vLLM nightly `b9409713` (digest-pinned) plus the five overlay files in
-[`recipe/overlay/`](recipe/overlay/). [Setup and run →](docs/setup-and-run.md)
+Both profiles use nightly `b9409713`, [seven read-only overlays](recipe/overlay/), TP4 × EP, FP8 KV pinned at 11 GB/GPU, vision and native Qwen4 encoding (no Jinja). [Setup and run](docs/setup-and-run.md).
 
 Choose the checkpoint with `MODEL_DIR` (and `SERVED_MODEL_NAME`) in `.env`:
 
@@ -66,8 +61,14 @@ Choose the checkpoint with `MODEL_DIR` (and `SERVED_MODEL_NAME`) in `.env`:
 | [`Qwen/Qwen4-35B-A3B-FP8`](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8) | `aeea6b31` | Official, "MTP 1207" head |
 | [`ukisai/Swift-Qwen4-35B-A3B-FP8`](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-FP8) | `c9ab7645` | Swift fine-tune; 28 of 33 shards byte-identical to Qwen FP8; MTP head = Qwen 1207 |
 | [`sergiogmn/Qwen4-35B-A3B-Cyber-FP8`](https://huggingface.co/sergiogmn/Qwen4-35B-A3B-Cyber-FP8) | `802a9466` | Cyber fine-tune; MTP head = Qwen 1207 |
+| [`bottlecapai/ThinkingCap-Qwen4-35B-A3B-FP8`](https://huggingface.co/bottlecapai/ThinkingCap-Qwen4-35B-A3B-FP8) | `df738b74` | ThinkingCap fine-tune; replace the bundled older head with Qwen 1207 or Speedy M2 |
 
-All three share Qwen's FP8 layout, `config.json` and `.py` files, so the settings are the same.
+| MTP option | Draft tokens | Compose | Model directory |
+|---|---:|---|---|
+| Original Qwen 1207 | 3 | [Qwen K3](recipe/yml-qwen4-35b-a3b-fp8-tp4.yml) | First three snapshots as-is; graft 1207 for ThinkingCap |
+| Speedy MTP M2 | 4 | [Speedy K4](recipe/speedy-k4.yml) | [Build the converted head and attach it to your backbone](docs/heads.md) |
+
+Changing K alone does not swap weights. All eight combinations passed a tensor-schema check, not eight server benchmarks. See [GDN measurements](docs/gdn.md) for the scope of the GPU tests.
 
 ## Documentation
 
@@ -78,6 +79,8 @@ All three share Qwen's FP8 layout, `config.json` and `.py` files, so the setting
 ## Changelog
 
 Version names point at the engine build the recipe was made with.
+
+- **Unreleased — 15 Dec 2026.** ThinkingCap, two MTP choices, a cross-backbone head graft utility and FlashInfer GDN overlays. No new end-to-end throughput claim.
 
 - **v1.1.0 — 12 Dec 2026.** Engine moved to vLLM nightly `b9409713` (digest-pinned). One yml for three
   checkpoints (Qwen FP8, Swift FP8, Cyber FP8). Overlays now five files: #72130 (kept), #73349, #71944, #73730;

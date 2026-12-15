@@ -3,3 +3,5 @@
 beba45130d8a3db47e7b6972fc0e0d7629be388f16d722735ab323e534de4d17  vllm/parser/qwen3.py
 97ac74477004e4da016e4a3172062d520ed960844915dc0e015c15fcaecd242b  vllm/parser/qwen4.py
 3709003003969482070e069800df64cf27c5bb7e8ad3de543a8a2809381d8d21  vllm/renderers/qwen4.py
+e7e3483196621186a70700abf63a2f51e20e2f35161548afe2618a003f2c5a24  vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py
+e44622d26bf4a5f6e96c0abf1a09966e794fcd7c5c8239e68794f81d24d69a86  vllm/v1/attention/backends/gdn_attn.py

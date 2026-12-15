@@ -1,5 +1,7 @@
 # Setup and run
 
+These commands use **Qwen 1207 K3**. For ThinkingCap, prepare the [1207 head](heads.md) first; for Speedy K4 use the [separate build and launch instructions](../recipe/speedy/README.md). Do not run both profiles on the same GPUs at once.
+
 One engine. Run everything from this repository's root. Every Compose call sets `--project-directory` and
 `--env-file` so paths resolve the same way regardless of where the yml lives.
 
@@ -25,7 +27,7 @@ One engine. Run everything from this repository's root. Every Compose call sets 
    **Do not add a chat template.** The Qwen4 native chat encoder rejects Jinja templates; a `--chat-template`
    flag makes every chat completion fail with HTTP 400. The checkpoint's built-in encoder is used as-is.
 
-2. **Overlay check** (five files are bind-mounted into the image; verify they are intact)
+2. **Overlay check** (seven files are bind-mounted into the image; verify they are intact)
 
    ```bash
    (cd recipe/overlay && sha256sum -c SHA256SUMS)

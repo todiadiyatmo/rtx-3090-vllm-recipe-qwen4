@@ -1,14 +1,14 @@
 # vLLM recipe: configuration and notes
 
 Applies to [`recipe/yml-qwen4-35b-a3b-fp8-tp4.yml`](../recipe/yml-qwen4-35b-a3b-fp8-tp4.yml), one file for the official
-Qwen4-35B-A3B-FP8 and the Swift FP8 and Cyber FP8 fine-tunes (MTP n=3). How to start it: [setup-and-run.md](setup-and-run.md).
+Qwen4-35B-A3B-FP8 and the Swift, Cyber and ThinkingCap FP8 fine-tunes (Qwen 1207 K3). See [head selection](heads.md) for ThinkingCap preparation or Speedy K4. How to start it: [setup-and-run.md](setup-and-run.md).
 
 ## Engine and topology
 
 vLLM runs from the nightly **`vllm/vllm-openai:nightly-b94097132064dde40977bb3fd8d4dc211c30f623`**, digest
 `sha256:61491ab159c9dfb39994afc38e6994804bd849a2def3430406f630ba375559dc` (pinned in `.env.example` and as the
 Compose default). It reports `0.35.0rc1.dev807+gb94097132`, PyTorch 2.14.0+cu132, Python 3.14, and ships `sm_86`
-kernels. Five files from [`recipe/overlay/`](../recipe/overlay/) are mounted over it (see [Patches](#patches)).
+kernels. Seven files from [`recipe/overlay/`](../recipe/overlay/) are mounted over it (see [Patches](#patches)).
 The digest is the identity: if you move the engine, re-pin and re-read [Patches](#patches).
 
 v1.0.0 ran the `vllm/vllm-openai:qwen4` image (upstream `f247de72`) with the O2 and P1 overlays; the measured
@@ -59,7 +59,7 @@ assume the reference speeds carry over.
 
 ## Patches
 
-Five Python files from [`recipe/overlay/`](../recipe/overlay/) are bind-mounted read-only over the copies inside
+Seven Python files from [`recipe/overlay/`](../recipe/overlay/) are bind-mounted read-only over the copies inside
 the image (in-image root `/usr/local/lib/python3.14/dist-packages/`). No rebuild, no fork; the files keep their
 upstream Apache-2.0 SPDX headers.
 
@@ -68,6 +68,7 @@ upstream Apache-2.0 SPDX headers.
 | `models/qwen4_exp/common/qsa.py`, `models/qwen4_exp/nvidia/model.py` | [#72130](https://github.com/vllm-project/vllm/pull/72130) | Packed QSA+GDN caches: block size 1088 → 320, KV pool +1.5%, cold prefill +5.5…+24.7% (measured in v1.0.0 as "P1") |
 | `parser/qwen4.py`, `parser/qwen3.py` | [#73349](https://github.com/vllm-project/vllm/pull/73349), [#71944](https://github.com/vllm-project/vllm/pull/71944) | Literal `</function>` and CRLF inside tool-call arguments stay intact |
 | `renderers/qwen4.py` | [#73730](https://github.com/vllm-project/vllm/pull/73730) | `tool_reference` blocks expanded before native encoding |
+| `model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py`, `v1/attention/backends/gdn_attn.py` | [#63284](https://github.com/vllm-project/vllm/pull/63284) | [FlashInfer GDN on Ampere](gdn.md), 1,024-token budget, no forced CP |
 
 Notes:
 
@@ -134,5 +135,5 @@ rig are decode speed and KV pool size, not answer quality.
   use the official FP8 checkpoint.
 - **No P2P-capable driver.** Keep `NCCL_P2P_DISABLE=0` only with a driver that supports P2P; otherwise set it to
   `1` (slower multi-GPU communication).
-- **Overlay checksum drift.** The five mounted files replace image files; after an engine update the mounts may
+- **Overlay checksum drift.** The seven mounted files replace image files; after an engine update the mounts may
   shadow different content. Re-run the SHA256 verification and the boot-log checks after any image change.
