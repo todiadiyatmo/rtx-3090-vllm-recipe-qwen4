@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1254 1254" role="img" aria-labelledby="ti de" font-family="system-ui,-apple-system,'Segoe UI',Inter,sans-serif">
-<title id="ti">ThinkingCap Qwen4 FP8 · Speedy K4 · C8 on 4× RTX 3090</title>
+<title id="ti">ThinkingCap Qwen4 FP8 · Speedy K4 · 8,192 tokens per step · Max concurrency 6</title>
 <desc id="de">15 Dec 2026. Single-stream synthetic prompts, one sample per length. Cold prefill at 100K: 8,277 tok/s. Decode at 10K, 50K and 100K: 335.46, 324.90 and 263.55 tok/s. KV capacity 1,184,213 tokens; context limit 378,528.</desc>
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -79,7 +79,7 @@
 <g font-size="19" fill="#8296ab">
 <text x="138" y="356">Model</text>
 <text x="138" y="414">vLLM</text>
-<text x="138" y="472">Batch</text>
+<text x="138" y="472">Prefill</text>
 <text x="138" y="530">MTP</text>
 <text x="138" y="588">KV Cache</text>
 <text x="138" y="646">CTX (Max)</text>
@@ -87,7 +87,7 @@
 <g font-size="20" font-weight="600" fill="#eef3f8">
 <text x="270" y="356">ThinkingCap Qwen4 FP8</text>
 <text x="270" y="414">b9409713 · FlashInfer</text>
-<text x="270" y="472">8,192 tokens · 6 seq.</text>
+<text x="270" y="472">8,192 tokens/step</text>
 <text x="270" y="530">Speedy M2 · 4 drafts</text>
 <text x="270" y="588">1,184,213 tokens (FP8)</text>
 <text x="270" y="646">378,528 tokens</text>
@@ -195,5 +195,5 @@
 <line x1="1088" y1="968" x2="1120" y2="934"/>
 </g>
 </g>
-<text x="627" y="1084" font-size="18" fill="#99aec2" text-anchor="middle">15 Dec 2026 · C8 · One cold request per prompt length · 512 output tokens</text>
+<text x="627" y="1084" font-size="18" fill="#99aec2" text-anchor="middle">15 Dec 2026 · Max concurrency: 6 · Test: 1 cold request per length · 512 output tokens</text>
 </svg>

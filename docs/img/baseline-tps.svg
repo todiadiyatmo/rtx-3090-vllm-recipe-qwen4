@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1254 630" role="img" aria-labelledby="ti de" font-family="system-ui,-apple-system,'Segoe UI',Inter,sans-serif">
-<title id="ti">ThinkingCap Qwen4 FP8 · C8 throughput on four RTX 3090 GPUs</title>
+<title id="ti">ThinkingCap Qwen4 FP8 · 8,192 tokens per step · up to 6 sequences</title>
 <desc id="de">Single-stream decode and cold prefill in tokens per second at 10K, 50K and 100K prompt lengths. Live rates below are from a separate sample of 24 completed requests.</desc>
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -34,8 +34,8 @@
 <path d="M0 510 C 320 486 560 580 860 544 C 1040 524 1160 566 1254 530" fill="none" stroke="url(#waveg)" stroke-width="5" opacity="0.55" filter="url(#glow)"/>
 <path d="M1254 40 C 1120 90 1180 190 1254 220" fill="none" stroke="url(#waveg)" stroke-width="3" opacity="0.5" filter="url(#softglow)"/>
 <text x="60" y="68" font-size="36" fill="#f5f7fa" font-weight="700" text-anchor="start">ThinkingCap Qwen4 FP8</text>
-<text x="1194" y="66" font-size="28" fill="#3ddc6a" font-weight="700" text-anchor="end">Speedy K4 · C8</text>
-<text x="60" y="106" font-size="19" fill="#abc1d6" font-weight="500" text-anchor="start">4× RTX 3090  ·  TP4 × EP  ·  One cold request per prompt length  ·  512 output tokens</text>
+<text x="1194" y="66" font-size="28" fill="#3ddc6a" font-weight="700" text-anchor="end">Speedy K4 · 4× RTX 3090</text>
+<text x="60" y="106" font-size="19" fill="#abc1d6" font-weight="500" text-anchor="start">Chunked prefill: 8,192 tokens/step  ·  Max concurrency: 6  ·  Test: 1 stream, 512 output tokens</text>
 <rect x="60" y="140" width="556" height="283" rx="18" fill="url(#cardg)" stroke="#28405a"/>
 <text x="90" y="187" font-size="26" fill="#38e0e8" font-weight="700" text-anchor="start">Decode</text>
 <text x="584" y="186" font-size="18" fill="#a9bed2" font-weight="500" text-anchor="end">tok/s</text>

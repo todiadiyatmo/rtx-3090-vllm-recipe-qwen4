@@ -1,6 +1,8 @@
 # Qwen4-35B-A3B-FP8 on 4× RTX 3090
 
-**Choose one of four backbones and one of two MTP heads** in the [recipe table](#recipe). [Build and verify the head](docs/heads.md) before selecting its Compose file. The charts show ThinkingCap FP8 with Speedy K4 on the C8 profile.
+**Choose one of four backbones and one of two MTP heads** in the [recipe table](#recipe). [Build and verify the head](docs/heads.md) before selecting its Compose file. See [custom patches and overlays](#custom-patches-and-overlays) for the changes to vLLM.
+
+The charts show ThinkingCap FP8 with Speedy K4. **C8 means chunked prefill with an 8,192-token budget per scheduler step, not concurrency 8.** Up to **6 sequences** share that budget. An individual prefill chunk can be smaller.
 
 ![Qwen4-35B-A3B-FP8 on 4× RTX 3090: config, hardware and results](docs/img/summary.svg)
 
@@ -23,7 +25,7 @@ that every engine version or every Ampere GPU can run this model.
 
 ## ThinkingCap FP8 · Speedy K4 throughput
 
-![C8 on 4× RTX 3090: cold prefill and decode at 10K, 50K and 100K, plus a separate live sample](docs/img/baseline-tps.svg)
+![Speedy K4 on 4× RTX 3090: 8,192 tokens per step, up to 6 sequences. Single-stream cold prefill and decode at 10K, 50K and 100K, plus a separate live sample.](docs/img/baseline-tps.svg)
 
 15 Dec 2026 · One cold request per prompt length, 512 output tokens each. The separate live sample covers 24 completed requests including deployment checks. It uses server-side phase times and excludes cached prompt tokens. [Configuration and measurement limits](docs/gdn.md).
 
@@ -56,7 +58,12 @@ for itself: decode code +12.7% and deep-context decode +19.7…+24.5% over n=2, 
 
 ## Recipe
 
-Both profiles use nightly `b9409713`, [seven read-only overlays](recipe/overlay/), TP4 × EP, vision and native Qwen4 encoding (no Jinja). Qwen K3 uses 11 GB KV/GPU with a 1,024-token budget. Speedy K4 uses [C8](docs/gdn.md): 8 GB KV/GPU, 8,192 tokens per step and **six** sequences. [Setup and run](docs/setup-and-run.md).
+Both profiles use nightly `b9409713`, TP4 × EP, vision and native Qwen4 encoding (no Jinja). [Setup and run](docs/setup-and-run.md).
+
+| Profile | KV per GPU | Tokens per step (`--max-num-batched-tokens`) | Max concurrency (`--max-num-seqs`) |
+|---|---:|---:|---:|
+| Qwen 1207 K3 | 11 GB | 1,024 | 6 |
+| Speedy K4 · [C8](docs/gdn.md) | 8 GB | **8,192** | **6** |
 
 Choose the checkpoint with `MODEL_DIR` (and `SERVED_MODEL_NAME`) in `.env`:
 
@@ -74,10 +81,26 @@ Choose the checkpoint with `MODEL_DIR` (and `SERVED_MODEL_NAME`) in `.env`:
 
 Changing K alone does not swap weights. All eight combinations passed a tensor-schema check, not eight server benchmarks. See [GDN measurements](docs/gdn.md) for the scope of the GPU tests.
 
+## Custom patches and overlays
+
+Both Compose files mount these **seven files** read-only over nightly `b9409713`. The links point to the exact files shipped here. Verify them against [SHA256SUMS](recipe/overlay/SHA256SUMS) before starting the server.
+
+| Overlay file | Source | What changes |
+|---|---|---|
+| [QSA · `qsa.py`](recipe/overlay/vllm/models/qwen4_exp/common/qsa.py) | [#72130](https://github.com/vllm-project/vllm/pull/72130) | Packs QSA and GDN cache pages to reduce padding. |
+| [NVIDIA model · `model.py`](recipe/overlay/vllm/models/qwen4_exp/nvidia/model.py) | [#72130](https://github.com/vllm-project/vllm/pull/72130) | Uses the packed cache layout on NVIDIA GPUs; the two files reduce the attention block size from 1,088 to 320. |
+| [Qwen4 parser · `qwen4.py`](recipe/overlay/vllm/parser/qwen4.py) | [#73349](https://github.com/vllm-project/vllm/pull/73349) + [#71944](https://github.com/vllm-project/vllm/pull/71944) | Preserves literal `</function>` text and CRLF line endings in tool arguments. |
+| [Parser helpers · `qwen3.py`](recipe/overlay/vllm/parser/qwen3.py) | [#71944](https://github.com/vllm-project/vllm/pull/71944) | Supplies the argument parsing helpers used by Qwen4. |
+| [Qwen4 renderer · `qwen4.py`](recipe/overlay/vllm/renderers/qwen4.py) | [#73730](https://github.com/vllm-project/vllm/pull/73730) | Expands `tool_reference` blocks before native encoding. |
+| [GDN metadata · `gdn_attn.py`](recipe/overlay/vllm/v1/attention/backends/gdn_attn.py) | [#63284](https://github.com/vllm-project/vllm/pull/63284) | Supplies prefill sequence offsets to FlashInfer on supported routes. |
+| [GDN selector · `qwen_gdn_linear_attn.py`](recipe/overlay/vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py) | [#63284](https://github.com/vllm-project/vllm/pull/63284) + [local SM86 patch](docs/gdn.md) | Enables FlashInfer GDN prefill on Ampere and adds a guarded, optional chunk-parallel path. |
+
+**Chunked prefill and chunk parallelism (CP) are separate.** Only Speedy K4 sets the local `VLLM_EXPERIMENTAL_GDN_SM86_CP=1` flag. The server used FlashInfer, but the benchmark did not confirm explicit CP execution. See [measurements and limitations](docs/gdn.md) and [overlay verification](recipe/overlay/README.md).
+
 ## Documentation
 
 - [docs/setup-and-run.md](docs/setup-and-run.md): download, configure, start, verify and stop; test harness.
-- [docs/vllm.md](docs/vllm.md): vLLM configuration and why each setting is there, the two overlays, measured
+- [docs/vllm.md](docs/vllm.md): vLLM configuration and why each setting is there, the seven overlays, measured
   results, known failure modes.
 
 ## Changelog
