@@ -13,7 +13,7 @@ export DATA=/absolute/path/to/workspace
 hf download Qwen/Qwen4-35B-A3B-FP8 --revision aeea6b313e3ce2b4df043194bcb0aa3a5a25ec9c --local-dir "$DATA/qwen"
 hf download wolfiesch/Qwen4-35B-A3B-omp-v3-lora adapter_config.json adapter_model.safetensors --revision 06c6afa80e7f9954ed7d77d15aad0127a3293833 --local-dir "$DATA/lora"
 hf download wolfiesch/Qwen4-35B-A3B-omp-v3-mtp-GGUF mtp-v3t-mask.safetensors --revision 00ae303eb2ee33ef5d8cefe163ba13e22a83e609 --local-dir "$DATA/mtp"
-IMAGE=vllm/vllm-openai:nightly-b94097132064dde40977bb3fd8d4dc211c30f623@sha256:61491ab159c9dfb39994afc38e6994804bd849a2def3430406f630ba375559dc
+IMAGE=vllm/vllm-openai:nightly-5abeebdb5b181f4c625f00d58ae0cabb58c179d0@sha256:4e7e3f07a5375eec055616e994157291656b5f87bbd008ad6d7c248901db4086
 docker run --rm --network none --cpus 3 --memory 24g --user "$(id -u):$(id -g)" \
   -v "$DATA:/data" -v "$PWD/recipe/omp-v3:/work:ro" \
   --entrypoint python3 "$IMAGE" -B /work/build.py /data/qwen /data/lora /data/mtp/mtp-v3t-mask.safetensors /data/omp-v3

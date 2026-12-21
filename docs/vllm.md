@@ -5,10 +5,12 @@ Qwen4-35B-A3B-FP8 and the Swift, Cyber and ThinkingCap FP8 fine-tunes (Qwen 1207
 
 ## Engine and topology
 
-vLLM runs from the nightly **`vllm/vllm-openai:nightly-b94097132064dde40977bb3fd8d4dc211c30f623`**, digest
-`sha256:61491ab159c9dfb39994afc38e6994804bd849a2def3430406f630ba375559dc` (pinned in `.env.example` and as the
-Compose default). It reports `0.35.0rc1.dev807+gb94097132`, PyTorch 2.14.0+cu132, Python 3.14, and ships `sm_86`
-kernels. Seven files from [`recipe/overlay/`](../recipe/overlay/) are mounted over it (see [Patches](#patches)).
+vLLM runs from the nightly **`vllm/vllm-openai:nightly-5abeebdb5b181f4c625f00d58ae0cabb58c179d0`**, digest
+`sha256:4e7e3f07a5375eec055616e994157291656b5f87bbd008ad6d7c248901db4086` (pinned in `.env.example` and as the
+Compose default). It reports `0.36.0rc1.dev481+g5abeebdb5`, PyTorch 2.14.0+cu132, FlashInfer 0.7.7, Python 3.14,
+and ships `sm_86` kernels. Five files from [`recipe/overlay/`](../recipe/overlay/) are mounted over it (see [Patches](#patches)).
+The previous release used nightly `b9409713` with seven overlay files; [#63284](https://github.com/vllm-project/vllm/pull/63284)
+(FlashInfer GDN on SM8.x) is now upstream, so its two files are gone.
 The digest is the identity: if you move the engine, re-pin and re-read [Patches](#patches).
 
 v1.0.0 ran the `vllm/vllm-openai:qwen4` image (upstream `f247de72`) with the O2 and P1 overlays; the measured
@@ -28,7 +30,7 @@ whose conditional acceptance at draft position 3 reaches 70–95% — the reason
 
 | Setting | Value | Notes |
 |---|---|---|
-| Engine | vLLM nightly `b9409713` @ digest + 5 overlay files | Overlays see [Patches](#patches) |
+| Engine | vLLM nightly `5abeebdb` @ digest + 5 overlay files | Overlays see [Patches](#patches) |
 | Parallelism | TP=4, PP=1, expert parallel | `--tensor-parallel-size 4 --pipeline-parallel-size 1 --enable-expert-parallel` |
 | Weights / activations | FP8 checkpoint, BF16 activations | `--dtype bfloat16` |
 | Engram / PLE table | host RAM, pinned | `--engram-config={"cpu_offload": true}`; host peaks near 58 GB |
@@ -59,22 +61,22 @@ assume the reference speeds carry over.
 
 ## Patches
 
-Seven Python files from [`recipe/overlay/`](../recipe/overlay/) are bind-mounted read-only over the copies inside
+Five Python files from [`recipe/overlay/`](../recipe/overlay/) are bind-mounted read-only over the copies inside
 the image (in-image root `/usr/local/lib/python3.14/dist-packages/`). No rebuild, no fork; the files keep their
 upstream Apache-2.0 SPDX headers.
 
 | Files | Upstream PRs (open at release time) | Effect |
 |---|---|---|
-| `models/qwen4_exp/common/qsa.py`, `models/qwen4_exp/nvidia/model.py` | [#72130](https://github.com/vllm-project/vllm/pull/72130) | Packed QSA+GDN caches: block size 1088 → 320, KV pool +1.5%, cold prefill +5.5…+24.7% (measured in v1.0.0 as "P1") |
-| `parser/qwen4.py`, `parser/qwen3.py` | [#73349](https://github.com/vllm-project/vllm/pull/73349), [#71944](https://github.com/vllm-project/vllm/pull/71944) | Literal `</function>` and CRLF inside tool-call arguments stay intact |
+| `models/qwen4_exp/common/qsa.py`, `models/qwen4_exp/nvidia/model.py` | [#72130](https://github.com/vllm-project/vllm/pull/72130) (closed unmerged, ported) | Packed QSA+GDN caches: block size 1088 → 320, KV pool +1.5%, cold prefill +5.5…+24.7% (measured in v1.0.0 as "P1") |
+| `parser/qwen4.py`, `parser/qwen3.py` | [#73349](https://github.com/vllm-project/vllm/pull/73349), [#71944](https://github.com/vllm-project/vllm/pull/71944), [#74816](https://github.com/vllm-project/vllm/pull/74816) | Literal `</function>`, CRLF and inline `<parameter=` text inside tool-call arguments stay intact |
 | `renderers/qwen4.py` | [#73730](https://github.com/vllm-project/vllm/pull/73730) | `tool_reference` blocks expanded before native encoding |
-| `model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py`, `v1/attention/backends/gdn_attn.py` | [#63284](https://github.com/vllm-project/vllm/pull/63284) | [FlashInfer GDN on Ampere](gdn.md), 1,024-token budget, no forced CP |
 
 Notes:
 
 - The O2 HyperConnection kernels of v1.0.0 ([#71906](https://github.com/vllm-project/vllm/pull/71906),
   [#72079](https://github.com/vllm-project/vllm/pull/72079), [#72080](https://github.com/vllm-project/vllm/pull/72080))
-  are part of this nightly, so they are no longer overlaid.
+  are part of this nightly, so they are no longer overlaid. The same holds for the two GDN files of the
+  `b9409713` release ([#63284](https://github.com/vllm-project/vllm/pull/63284), see [GDN](gdn.md)).
 - Drop each file once its PR lands in the build you run. The boot log prints the attention block size and the KV
   pool; check both after any change.
 - Verify the mounts with `sha256sum -c` on the host and inside the container before trusting a benchmark
@@ -139,5 +141,5 @@ rig are decode speed and KV pool size, not answer quality.
   use the official FP8 checkpoint.
 - **No P2P-capable driver.** Keep `NCCL_P2P_DISABLE=0` only with a driver that supports P2P; otherwise set it to
   `1` (slower multi-GPU communication).
-- **Overlay checksum drift.** The seven mounted files replace image files; after an engine update the mounts may
+- **Overlay checksum drift.** The five mounted files replace image files; after an engine update the mounts may
   shadow different content. Re-run the SHA256 verification and the boot-log checks after any image change.

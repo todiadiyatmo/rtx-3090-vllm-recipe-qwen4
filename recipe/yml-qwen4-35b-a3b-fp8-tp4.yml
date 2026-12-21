@@ -2,7 +2,7 @@ name: rtx3090x4-qwen4-recipe
 
 services:
   vllm:
-    image: ${VLLM_IMAGE:-vllm/vllm-openai:nightly-b94097132064dde40977bb3fd8d4dc211c30f623@sha256:61491ab159c9dfb39994afc38e6994804bd849a2def3430406f630ba375559dc}
+    image: ${VLLM_IMAGE:-vllm/vllm-openai:nightly-5abeebdb5b181f4c625f00d58ae0cabb58c179d0@sha256:4e7e3f07a5375eec055616e994157291656b5f87bbd008ad6d7c248901db4086}
     restart: "no"
     init: true
     runtime: nvidia
@@ -38,8 +38,6 @@ services:
       - ./recipe/overlay/vllm/parser/qwen3.py:/usr/local/lib/python3.14/dist-packages/vllm/parser/qwen3.py:ro
       - ./recipe/overlay/vllm/parser/qwen4.py:/usr/local/lib/python3.14/dist-packages/vllm/parser/qwen4.py:ro
       - ./recipe/overlay/vllm/renderers/qwen4.py:/usr/local/lib/python3.14/dist-packages/vllm/renderers/qwen4.py:ro
-      - ./recipe/overlay/vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py:/usr/local/lib/python3.14/dist-packages/vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py:ro
-      - ./recipe/overlay/vllm/v1/attention/backends/gdn_attn.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/attention/backends/gdn_attn.py:ro
     environment:
       VLLM_API_KEY: ${VLLM_API_KEY:?Set a nonempty VLLM_API_KEY in .env}
       VLLM_LOGGING_LEVEL: INFO

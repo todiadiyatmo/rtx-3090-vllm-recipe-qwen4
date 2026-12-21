@@ -49,12 +49,17 @@ FUNC_END = "</function>"
 PARAM_START = "<parameter="
 PARAM_END = "</parameter>"
 
-_PARAM_RE = re.compile(
-    r"<\s*parameter\s*=\s*([^>]*)>"
-    r"(.*?)"
-    r"(?:<\s*/\s*parameter\s*>|(?=<\s*parameter\s*=))",
-    re.DOTALL,
-)
+
+def _compile_param_re(next_opener: str) -> re.Pattern:
+    return re.compile(
+        r"<\s*parameter\s*=\s*([^>]*)>"
+        r"(.*?)"
+        rf"(?:<\s*/\s*parameter\s*>|(?={next_opener}))",
+        re.DOTALL,
+    )
+
+
+_PARAM_RE = _compile_param_re(r"<\s*parameter\s*=")
 _PARTIAL_PARAM_RE = re.compile(r"<\s*parameter\s*=\s*([^>]+)>(.*)$", re.DOTALL)
 _PARAM_OPENER_RE = re.compile(r"<\s*parameter\s*=")
 
@@ -82,9 +87,10 @@ class _ClosedParams:
     extends `text` resumes after its last closed parameter.
     """
 
-    __slots__ = ("text", "end", "params", "outside")
+    __slots__ = ("text", "end", "params", "outside", "param_re")
 
-    def __init__(self) -> None:
+    def __init__(self, param_re: re.Pattern | None = None) -> None:
+        self.param_re = param_re or _PARAM_RE
         self.text = ""  # raw text the closed parameters depend on
         self.end = 0  # end of the last closed parameter in ``text``
         self.params: dict[str, str] = {}
@@ -108,7 +114,8 @@ def _qwen3_parse_params(
         pos = closed.end
     start = pos
 
-    for match in _PARAM_RE.finditer(raw_args, pos):
+    param_re = closed.param_re if closed is not None else _PARAM_RE
+    for match in param_re.finditer(raw_args, pos):
         outside.append(raw_args[pos : match.start()])
         params[match.group(1)], _ = _split_value_newlines(
             match.group(2), allow_crlf=allow_crlf
@@ -374,6 +381,7 @@ class Qwen3Parser(ParserEngine):
     """
 
     CONFIG_NAME = "qwen3"
+    PARAM_RE: re.Pattern | None = None
     _xml_arg_converters = (_qwen3_arg_converter, _qwen3_arg_value_extender)
     THINK_START = THINK_START
     THINK_END = THINK_END
@@ -408,7 +416,7 @@ class Qwen3Parser(ParserEngine):
         # Each streaming conversion resumes after the last closed parameter.
         converter, extender = self._xml_arg_converters
         if self._arg_converter is converter:
-            closed = _ClosedParams()
+            closed = _ClosedParams(self.PARAM_RE)
             self._arg_converter = functools.partial(converter, closed=closed)
             self._arg_value_extender = functools.partial(extender, closed=closed)
 

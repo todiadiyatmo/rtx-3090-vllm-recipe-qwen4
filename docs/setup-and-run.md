@@ -27,7 +27,7 @@ One engine. Run everything from this repository's root. Every Compose call sets 
    **Do not add a chat template.** The Qwen4 native chat encoder rejects Jinja templates; a `--chat-template`
    flag makes every chat completion fail with HTTP 400. The checkpoint's built-in encoder is used as-is.
 
-2. **Overlay check** (seven files are bind-mounted into the image; verify they are intact)
+2. **Overlay check** (five files are bind-mounted into the image; verify they are intact)
 
    ```bash
    (cd recipe/overlay && sha256sum -c SHA256SUMS)
@@ -40,7 +40,8 @@ One engine. Run everything from this repository's root. Every Compose call sets 
    docker compose --project-directory "$PWD" --env-file .env -f recipe/yml-qwen4-35b-a3b-fp8-tp4.yml pull vllm
    ```
 
-   The image is a vLLM nightly (`b9409713`, ~11.6 GB compressed), pinned by digest in `.env`. If you move to
+   The image is a vLLM nightly (`5abeebdb`, ~25 GB on disk), pinned by digest in `.env`. Moving from the
+   `b9409713` release recompiles CUDA graphs on the first boot. If you move to
    another engine build, re-pin `VLLM_IMAGE` and re-check [Patches](vllm.md#patches): drop each overlay file
    whose PR the new build already contains.
 

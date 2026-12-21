@@ -10,7 +10,7 @@ Recipes for running **Qwen4-35B-A3B** (35B MoE, hybrid attention with a sparse Q
 layers, MTP draft head, vision) on four 24 GiB Ampere GPUs such as the **NVIDIA RTX 3090**, with vLLM:
 tensor + expert parallel (TP4 × EP), FP8 KV cache with a fixed per-GPU pin, original Qwen MTP (K3) or Speedy M2 (K4), and the engram/PLE table pinned in host RAM.
 
-The engine digest, checkpoint revisions and seven overlay files are pinned. It is not a claim
+The engine digest, checkpoint revisions and five overlay files are pinned. It is not a claim
 that every engine version or every Ampere GPU can run this model.
 
 ## System requirements
@@ -73,7 +73,7 @@ for itself: decode code +12.7% and deep-context decode +19.7…+24.5% over n=2, 
 
 ## Recipe
 
-All profiles use nightly `b9409713`, TP4 × EP, vision and native Qwen4 encoding (no Jinja). [Setup and run](docs/setup-and-run.md).
+All profiles use nightly `5abeebdb`, TP4 × EP, vision and native Qwen4 encoding (no Jinja). [Setup and run](docs/setup-and-run.md).
 
 | Profile | KV per GPU | Tokens per step (`--max-num-batched-tokens`) | Max concurrency (`--max-num-seqs`) |
 |---|---:|---:|---:|
@@ -100,29 +100,28 @@ Changing K alone does not swap weights. All eight combinations passed a tensor-s
 
 ## Custom patches and overlays
 
-All three Compose files mount these **seven files** read-only over nightly `b9409713`. The links point to the exact files shipped here. Verify them against [SHA256SUMS](recipe/overlay/SHA256SUMS) before starting the server.
+All three Compose files mount these **five files** read-only over nightly `5abeebdb`. The links point to the exact files shipped here. Verify them against [SHA256SUMS](recipe/overlay/SHA256SUMS) before starting the server.
 
 | Overlay file | Source | What changes |
 |---|---|---|
 | [QSA · `qsa.py`](recipe/overlay/vllm/models/qwen4_exp/common/qsa.py) | [#72130](https://github.com/vllm-project/vllm/pull/72130) | Packs QSA and GDN cache pages to reduce padding. |
 | [NVIDIA model · `model.py`](recipe/overlay/vllm/models/qwen4_exp/nvidia/model.py) | [#72130](https://github.com/vllm-project/vllm/pull/72130) | Uses the packed cache layout on NVIDIA GPUs; the two files reduce the attention block size from 1,088 to 320. |
-| [Qwen4 parser · `qwen4.py`](recipe/overlay/vllm/parser/qwen4.py) | [#73349](https://github.com/vllm-project/vllm/pull/73349) + [#71944](https://github.com/vllm-project/vllm/pull/71944) | Preserves literal `</function>` text and CRLF line endings in tool arguments. |
-| [Parser helpers · `qwen3.py`](recipe/overlay/vllm/parser/qwen3.py) | [#71944](https://github.com/vllm-project/vllm/pull/71944) | Supplies the argument parsing helpers used by Qwen4. |
+| [Qwen4 parser · `qwen4.py`](recipe/overlay/vllm/parser/qwen4.py) | [#73349](https://github.com/vllm-project/vllm/pull/73349) + [#71944](https://github.com/vllm-project/vllm/pull/71944) + [#74816](https://github.com/vllm-project/vllm/pull/74816) | Preserves literal `</function>` text, CRLF line endings and inline `<parameter=` text in tool arguments. |
+| [Parser helpers · `qwen3.py`](recipe/overlay/vllm/parser/qwen3.py) | [#71944](https://github.com/vllm-project/vllm/pull/71944) + [#74816](https://github.com/vllm-project/vllm/pull/74816) | Supplies the argument parsing helpers used by Qwen4. |
 | [Qwen4 renderer · `qwen4.py`](recipe/overlay/vllm/renderers/qwen4.py) | [#73730](https://github.com/vllm-project/vllm/pull/73730) | Expands `tool_reference` blocks before native encoding. |
-| [GDN metadata · `gdn_attn.py`](recipe/overlay/vllm/v1/attention/backends/gdn_attn.py) | [#63284](https://github.com/vllm-project/vllm/pull/63284) | Supplies prefill sequence offsets to FlashInfer on supported routes. |
-| [GDN selector · `qwen_gdn_linear_attn.py`](recipe/overlay/vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py) | [#63284](https://github.com/vllm-project/vllm/pull/63284) + [local SM86 patch](docs/gdn.md) | Enables FlashInfer GDN prefill on Ampere and adds a guarded, optional chunk-parallel path. |
-
-**Chunked prefill and chunk parallelism (CP) are separate.** Only Speedy K4 sets the local `VLLM_EXPERIMENTAL_GDN_SM86_CP=1` flag. The server used FlashInfer, but the benchmark did not confirm explicit CP execution. See [measurements and limitations](docs/gdn.md) and [overlay verification](recipe/overlay/README.md).
+FlashInfer GDN prefill on Ampere ([#63284](https://github.com/vllm-project/vllm/pull/63284)) is upstream in this nightly, so the two GDN overlay files and the local `VLLM_EXPERIMENTAL_GDN_SM86_CP` opt-in of the previous release are gone. See [GDN notes](docs/gdn.md) and [overlay verification](recipe/overlay/README.md).
 
 ## Documentation
 
 - [docs/setup-and-run.md](docs/setup-and-run.md): download, configure, start, verify and stop; test harness.
-- [docs/vllm.md](docs/vllm.md): vLLM configuration and why each setting is there, the seven overlays, measured
+- [docs/vllm.md](docs/vllm.md): vLLM configuration and why each setting is there, the five overlays, measured
   results, known failure modes.
 
 ## Changelog
 
 Version names point at the engine build the recipe was made with.
+
+- **Unreleased — 22 Dec 2026.** Engine moved to vLLM nightly `5abeebdb` (digest-pinned; it includes [#63284](https://github.com/vllm-project/vllm/pull/63284), [#75342](https://github.com/vllm-project/vllm/pull/75342), [#75415](https://github.com/vllm-project/vllm/pull/75415) and [#71075](https://github.com/vllm-project/vllm/pull/71075)). Overlays seven → five: the two GDN files and the SM86 CP opt-in are dropped; #72130, #73349, #71944 and #73730 are re-ported onto `5abeebdb`, and the parser now also carries [#74816](https://github.com/vllm-project/vllm/pull/74816) (inline `<parameter=` text in arguments). Checked with the omp-v3 K3 profile: KV pool 1,194,634 tokens (unchanged), decode and cold prefill within run-to-run noise of `b9409713`, tool calls, the parser edge cases (`</function>`, CRLF, inline tags) and vision pass. The Qwen 1207 K3 and Speedy K4 files were updated the same way but not re-booted on `5abeebdb`; the throughput charts and tables are from `b9409713`.
 
 - **Unreleased — 21 Dec 2026.** New omp-v3 K3 profile: [build script](recipe/omp-v3/build.py) merges the omp-v3 LoRA (250 BF16 tensors) into Qwen FP8 and attaches its matched MTP head as FP8, with a checksum manifest; [omp-v3-k3.yml](recipe/omp-v3-k3.yml) runs it with KV FP8, an 8 GB pin, 8,192 tokens per step and K3. K3 vs K4 throughput on this checkpoint added above. Compose files no longer carry comments; each setting is explained in [docs/vllm.md](docs/vllm.md).
 

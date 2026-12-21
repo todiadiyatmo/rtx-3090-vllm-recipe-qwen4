@@ -1,6 +1,6 @@
 # ThinkingCap FP8 + Speedy M2, four speculative tokens
 
-This is a separate profile. Keep the original K3 model directory and Compose file for rollback. Use the same four-GPU prerequisites as [setup](../../docs/setup-and-run.md). The image is pinned to `vllm/vllm-openai:nightly-b94097132064dde40977bb3fd8d4dc211c30f623@sha256:61491ab159c9dfb39994afc38e6994804bd849a2def3430406f630ba375559dc`. On that base, use the **finished files** in [overlay](../overlay/README.md), Apache-2.0, in place of reapplying moving PR heads. First the packed QSA/GDN port, then the literal closing-tag parser fix, then the CRLF helpers merged into it, then the tool-reference renderer. [SHA256SUMS](../overlay/SHA256SUMS) pins the five base files and the two [GDN overlays](../../docs/gdn.md). All seven files are mounted read-only. For other backbones see [head selection](../../docs/heads.md).
+This is a separate profile. Keep the original K3 model directory and Compose file for rollback. Use the same four-GPU prerequisites as [setup](../../docs/setup-and-run.md). The image is pinned to `vllm/vllm-openai:nightly-5abeebdb5b181f4c625f00d58ae0cabb58c179d0@sha256:4e7e3f07a5375eec055616e994157291656b5f87bbd008ad6d7c248901db4086`. On that base, use the **finished files** in [overlay](../overlay/README.md), Apache-2.0, in place of reapplying moving PR heads. First the packed QSA/GDN port, then the literal closing-tag parser fix, then the CRLF helpers merged into it, then the tool-reference renderer. [SHA256SUMS](../overlay/SHA256SUMS) pins the five base files and the two [GDN overlays](../../docs/gdn.md). All seven files are mounted read-only. For other backbones see [head selection](../../docs/heads.md).
 
 ## Inputs and CPU build
 
@@ -12,7 +12,7 @@ hf download Qwen/Qwen4-35B-A3B-FP8 --revision aeea6b313e3ce2b4df043194bcb0aa3a5a
 hf download bottlecapai/ThinkingCap-Qwen4-35B-A3B-FP8 --revision df738b745ac0af65476a4fa50a1e19d474e7710a --local-dir "$DATA/think"
 hf download DevDock-AI/Qwen4-35B-A3B-Speedy-MTP dense.bin dense.txt experts.bin --revision e4644e45e53b3e46ffdef4ad7208e65a9d20b808 --local-dir "$DATA/speedy"
 mkdir -p "$DATA/out"
-IMAGE=vllm/vllm-openai:nightly-b94097132064dde40977bb3fd8d4dc211c30f623@sha256:61491ab159c9dfb39994afc38e6994804bd849a2def3430406f630ba375559dc
+IMAGE=vllm/vllm-openai:nightly-5abeebdb5b181f4c625f00d58ae0cabb58c179d0@sha256:4e7e3f07a5375eec055616e994157291656b5f87bbd008ad6d7c248901db4086
 docker run --rm --network none --cpus 3 --memory 16g --user "$(id -u):$(id -g)" \
   -v "$DATA:/inputs:ro" -v "$DATA/out:/out" -v "$PWD/recipe/speedy:/work:ro" \
   --entrypoint python3 "$IMAGE" -B /work/build.py /inputs/ref /inputs/think /inputs/speedy /out/M2

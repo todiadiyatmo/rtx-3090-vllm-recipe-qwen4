@@ -1,23 +1,21 @@
-# recipe/overlay — seven vLLM source files for nightly `b9409713`
+# recipe/overlay — five vLLM source files for nightly `5abeebdb`
 
 The recipe bind-mounts these files read-only over the copies inside
-`vllm/vllm-openai:nightly-b94097132064dde40977bb3fd8d4dc211c30f623` (Python 3.14). Paths here mirror the
+`vllm/vllm-openai:nightly-5abeebdb5b181f4c625f00d58ae0cabb58c179d0` (Python 3.14). Paths here mirror the
 package: `vllm/...` here = `/usr/local/lib/python3.14/dist-packages/vllm/...` in the image. All files are
 modified copies of vLLM source (Copyright contributors to the vLLM project) under **Apache License 2.0**
 ([`LICENSE`](LICENSE)), upstream SPDX headers kept. No image rebuild.
 
 | File | Upstream PR (open at release time) | Effect |
 |---|---|---|
-| `vllm/models/qwen4_exp/common/qsa.py`, `vllm/models/qwen4_exp/nvidia/model.py` | [#72130](https://github.com/vllm-project/vllm/pull/72130) | Packed QSA+GDN caches: attention block size 1088 → 320, larger KV pool, faster cold prefill |
-| `vllm/parser/qwen4.py` | [#73349](https://github.com/vllm-project/vllm/pull/73349) + [#71944](https://github.com/vllm-project/vllm/pull/71944) (merged by hand) | Literal `</function>` and CRLF inside tool-call arguments stay intact |
-| `vllm/parser/qwen3.py` | [#71944](https://github.com/vllm-project/vllm/pull/71944) | Argument helpers used by the Qwen4 parser |
+| `vllm/models/qwen4_exp/common/qsa.py`, `vllm/models/qwen4_exp/nvidia/model.py` | [#72130](https://github.com/vllm-project/vllm/pull/72130) (closed unmerged, ported) | Packed QSA+GDN caches: attention block size 1088 → 320, larger KV pool, faster cold prefill |
+| `vllm/parser/qwen4.py` | [#73349](https://github.com/vllm-project/vllm/pull/73349) + [#71944](https://github.com/vllm-project/vllm/pull/71944) + [#74816](https://github.com/vllm-project/vllm/pull/74816) | Literal `</function>`, CRLF and inline `<parameter=` text inside tool-call arguments stay intact |
+| `vllm/parser/qwen3.py` | [#71944](https://github.com/vllm-project/vllm/pull/71944) + [#74816](https://github.com/vllm-project/vllm/pull/74816) | Argument helpers used by the Qwen4 parser |
 | `vllm/renderers/qwen4.py` | [#73730](https://github.com/vllm-project/vllm/pull/73730) | `tool_reference` blocks are expanded before native encoding |
-| `vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py`, `vllm/v1/attention/backends/gdn_attn.py` | [#63284](https://github.com/vllm-project/vllm/pull/63284) at `f50484bbc4c5fd3b018340e7fb520a66899c50bc`, applied to `b9409713` | [FlashInfer SM8.x GDN prefill and metadata](../../docs/gdn.md) |
 
-The GDN attention file also includes the local C8 experiment, **not part of #63284**. Only the Speedy K4 Compose sets `VLLM_EXPERIMENTAL_GDN_SM86_CP=1`. This is an opt-in request, not proof of dispatch.
-
-The O2 overlay of v1.0.0 (HyperConnection kernels, #71906/#72079/#72080) is gone: those PRs are in this nightly.
-Drop a file once its PR lands in the nightly you run.
+The two GDN files of the `b9409713` release are gone: [#63284](https://github.com/vllm-project/vllm/pull/63284)
+(FlashInfer GDN on SM8.x) is merged and ships in this nightly. The local SM86 CP opt-in
+(`VLLM_EXPERIMENTAL_GDN_SM86_CP`) went with them. Drop a file once its PR lands in the nightly you run.
 
 **Verify before trusting a run:**
 

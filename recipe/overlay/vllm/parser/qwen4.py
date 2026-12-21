@@ -24,6 +24,7 @@ from vllm.parser.qwen3 import (
     Qwen3Parser,
     _param_value_extender,
     _qwen3_arg_converter,
+    _compile_param_re,
     qwen3_config,
 )
 
@@ -68,6 +69,9 @@ def qwen4_config(thinking: bool) -> ParserEngineConfig:
 
 class Qwen4Parser(Qwen3Parser):
     CONFIG_NAME = "qwen4"
+    # Recover a missing closing tag only at a line boundary. An inline
+    # <parameter=...> inside a Qwen4 string is ordinary text.
+    PARAM_RE = _compile_param_re(r"(?<=\n)<\s*parameter\s*=")
     _xml_arg_converters = (
         functools.partial(_qwen3_arg_converter, allow_crlf=True),
         functools.partial(_param_value_extender, trim_newlines=True, allow_crlf=True),
