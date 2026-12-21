@@ -58,7 +58,6 @@ services:
       VLLM_NO_USAGE_STATS: "1"
       VLLM_SPARSE_INDEXER_MAX_LOGITS_MB: "128"
       OMP_NUM_THREADS: "1"
-      # C8: request CP only for eligible SM86 prefill steps. See docs/gdn.md.
       VLLM_EXPERIMENTAL_GDN_SM86_CP: "1"
     command:
       - /models/model
@@ -87,7 +86,7 @@ services:
       - --prefix-match-unit
       - "64"
       - --prefix-cache-retention-interval
-      - "0"
+      - "None"
       - --enable-mamba-shared-prefix-checkpoint
       - --async-scheduling
       - --enable-prompt-tokens-details

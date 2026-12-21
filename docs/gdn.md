@@ -1,6 +1,6 @@
 # FlashInfer GDN prefill on RTX 3090
 
-Both Compose profiles include the SM8.x GDN selector and metadata builder from [vLLM #63284](https://github.com/vllm-project/vllm/pull/63284) at `f50484bbc4c5fd3b018340e7fb520a66899c50bc`, ported onto the pinned `b9409713` image. Use the finished files and [verify their hashes](../recipe/overlay/README.md). FlashInfer is `0.7.6.post1`. The expected startup message on SM86 is `Using FlashInfer GDN prefill kernel (requested=auto, head_k_dim=128)`.
+All Compose profiles include the SM8.x GDN selector and metadata builder from [vLLM #63284](https://github.com/vllm-project/vllm/pull/63284) at `f50484bbc4c5fd3b018340e7fb520a66899c50bc`, ported onto the pinned `b9409713` image. Use the finished files and [verify their hashes](../recipe/overlay/README.md). FlashInfer is `0.7.6.post1`. The expected startup message on SM86 is `Using FlashInfer GDN prefill kernel (requested=auto, head_k_dim=128)`.
 
 **K3** keeps the 1,024-token budget and 11 GB KV/GPU. **Speedy K4 C8** uses an 8,192-token budget, 8,000,000,000 KV bytes/GPU, six sequences and `VLLM_EXPERIMENTAL_GDN_SM86_CP=1`. The local opt-in requests CP for a single full 8,192-token SM86 TP4 BF16 prefill with 4/4/8 heads, no checkpoint or mixed decode and compatible output. Other steps keep the existing selection. The threshold applies to a step, not the whole prompt. A selector log alone does not prove CP ran.
 

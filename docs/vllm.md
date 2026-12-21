@@ -36,7 +36,7 @@ whose conditional acceptance at draft position 3 reaches 70–95% — the reason
 | Context limit | 378,528 | `--max-model-len 378528`; native ceiling is 1,048,576. One full-length context uses ~1/4.34 of the pool; six concurrent sessions fit at ~262K each. Benchmarks in this repo were taken at 344,064 |
 | Concurrency | 6 sequences | `--max-num-seqs 6` |
 | Prefill batch budget | 1,024 tokens | `--max-num-batched-tokens 1024`, chunked prefill on |
-| Prefix caching | on | `--enable-prefix-caching --prefix-match-unit 64`, `--prefix-cache-retention-interval 0` + `--enable-mamba-shared-prefix-checkpoint` (the nightly rejects a periodic interval for hybrid Mamba models) |
+| Prefix caching | on | `--enable-prefix-caching --prefix-match-unit 64`, `--prefix-cache-retention-interval None` (dense) + `--enable-mamba-shared-prefix-checkpoint` (the nightly rejects a periodic interval > 0 for hybrid Mamba models; `0` = sparse, see known failure modes) |
 | Speculative decoding | MTP, 3 draft tokens, shared index | `--speculative-config={"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}`; gains and costs in [Measured results](#measured-results) |
 | CUDA graphs | FULL_AND_PIECEWISE + prefill capture sizes to 512 | `prefill_cudagraph_capture_token_sizes` up to 512 made cold prefill 35–45% faster for ~0.3 GiB more graph memory |
 | Indexer workspace | 128 MiB | `VLLM_SPARSE_INDEXER_MAX_LOGITS_MB=128` (the 512 MiB default does not fit the margin) |
@@ -122,7 +122,11 @@ rig are decode speed and KV pool size, not answer quality.
   with HTTP 400 (`VLLMValidationError: Qwen4 native chat encoding does not accept a Jinja chat template`). The
   recipe has no template flag on purpose.
 - **Periodic prefix-cache retention on the nightly.** `--prefix-cache-retention-interval` > 0 fails config
-  validation for hybrid Mamba models on this nightly; keep `0` with `--enable-mamba-shared-prefix-checkpoint`.
+  validation for hybrid Mamba models on this nightly; use `None` (dense) with `--enable-mamba-shared-prefix-checkpoint`.
+- **Sparse retention `0` misses on branched follow-ups.** With `--prefix-cache-retention-interval 0` the first
+  follow-up that branches from a long prefix (sub-agent, edited history) sometimes recomputes the whole prompt.
+  `None` keeps a checkpoint per block: on the reference rig (Speedy K4, 19 Dec 2026) every branched follow-up hit
+  the cache (50K 0.09–0.13 s, 100K 0.15–0.18 s) with the KV pool unchanged (1,184,213 tokens) and decode unchanged.
 - **KV pin too high.** The pool is set by `--kv-cache-memory-bytes`, not by free VRAM; raising the pin shrinks
   headroom 1:1 and a too-high pin OOMs at boot or under load. Gate used on this rig: ≥ 800 MiB free per GPU under
   load (11 GB pin leaves 1,318 MiB minimum).

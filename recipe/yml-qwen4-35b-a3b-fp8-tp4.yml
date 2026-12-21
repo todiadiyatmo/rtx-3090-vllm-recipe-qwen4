@@ -1,31 +1,12 @@
-# One file for every supported Qwen4-35B-A3B FP8 checkpoint; pick one with MODEL_DIR
-# (and SERVED_MODEL_NAME) in .env:
-#   Qwen/Qwen4-35B-A3B-FP8             @ aeea6b313e3ce2b4df043194bcb0aa3a5a25ec9c (official, MTP 1207)
-#   ukisai/Swift-Qwen4-35B-A3B-FP8     @ c9ab7645f3b6189146df38466aa398f662292976 (Swift fine-tune)
-#   sergiogmn/Qwen4-35B-A3B-Cyber-FP8  @ 802a946648f356251cec29bcc72373f0a8ad0619 (Cyber fine-tune)
-#   bottlecapai/ThinkingCap-Qwen4-35B-A3B-FP8 @ df738b745ac0af65476a4fa50a1e19d474e7710a (graft 1207 first; docs/heads.md)
-# TP4 x PP1 with expert parallel, MTP with 3 draft tokens, vision on, and NO chat
-# template: the Qwen4 native chat encoder rejects any Jinja template (every chat
-# completion would fail with HTTP 400).
-#
-# Needs the seven read-only overlay files under recipe/overlay/ (see its README).
-#
-# Run from the repository root with --project-directory "$PWD" --env-file .env.
-# Separate project name; never reuse the serving stack's Compose project name.
 name: rtx3090x4-qwen4-recipe
 
 services:
   vllm:
-    # vLLM nightly b9409713 (11 Dec 2026, 0.35.0rc1.dev807, CUDA 13.2, Python 3.14),
-    # pinned by digest, plus the seven overlay files in recipe/overlay/.
     image: ${VLLM_IMAGE:-vllm/vllm-openai:nightly-b94097132064dde40977bb3fd8d4dc211c30f623@sha256:61491ab159c9dfb39994afc38e6994804bd849a2def3430406f630ba375559dc}
-    # Fail visibly on first deployment; enable automatic restart only after testing.
     restart: "no"
     init: true
     runtime: nvidia
     ipc: host
-    # Required by the engram/PLE CPU-offload CUDA IPC path (pidfd_getfd).
-    # These relax container isolation; use only on a trusted host.
     cap_add: [SYS_PTRACE]
     security_opt: [seccomp=unconfined]
     shm_size: "16gb"
@@ -52,8 +33,6 @@ services:
       - ./cache/torch_compile-qwen4:/root/.cache/vllm/torch_compile_cache
       - ./cache/triton:/root/.triton/cache
       - ./cache/torch_kernels:/root/.cache/torch
-      # Overlay (recipe/overlay/, see its README): #72130 packed QSA+GDN
-      # blocks (block 320) and parser/renderer fixes #73349, #71944, #73730.
       - ./recipe/overlay/vllm/models/qwen4_exp/common/qsa.py:/usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/common/qsa.py:ro
       - ./recipe/overlay/vllm/models/qwen4_exp/nvidia/model.py:/usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/model.py:ro
       - ./recipe/overlay/vllm/parser/qwen3.py:/usr/local/lib/python3.14/dist-packages/vllm/parser/qwen3.py:ro
@@ -77,16 +56,11 @@ services:
       NCCL_MIN_NCHANNELS: "4"
       NCCL_MAX_NCHANNELS: "4"
       VLLM_NO_USAGE_STATS: "1"
-      # QSA indexer workspace; the upstream default (512 MiB) does not fit the margin.
       VLLM_SPARSE_INDEXER_MAX_LOGITS_MB: "128"
       OMP_NUM_THREADS: "1"
     command:
       - /models/model
-      # The checkpoint ships its own tokenizer and chat encoder (.py files). Use
-      # --trust-remote-code only at a pinned revision whose .py files you reviewed
-      # Review the remote code from the selected pinned snapshot.
       - --trust-remote-code
-      # Engram/PLE table resident in host RAM (pinned); the host peaks near 58 GB.
       - '--engram-config={"cpu_offload": true}'
       - --served-model-name
       - ${SERVED_MODEL_NAME:-qwen4-35b-a3b-fp8}
@@ -97,14 +71,8 @@ services:
       - --pipeline-parallel-size
       - "1"
       - --enable-expert-parallel
-      # Native ceiling is 1,048,576. One full 378,528-token context is ~1/4.34 of
-      # the fixed KV pool below (~1.64M tokens); six concurrent ~262K-token
-      # sessions fit inside it.
       - --max-model-len
       - "378528"
-      # Fixed KV budget per GPU instead of a utilization fraction: deterministic
-      # pool (~1.64M tokens) with ~1.3 GiB VRAM headroom left per GPU. Ampere has
-      # no native FP8 math; the kernel decodes the bytes to bf16 inside attention.
       - --kv-cache-memory-bytes
       - "11000000000"
       - --max-num-seqs
@@ -116,29 +84,18 @@ services:
       - --enable-prefix-caching
       - --prefix-match-unit
       - "64"
-      # Nightly rejects a periodic retention interval for hybrid Mamba models;
-      # 0 plus shared-prefix checkpoints keeps prefix hits at prompt branch points.
       - --prefix-cache-retention-interval
-      - "0"
+      - "None"
       - --enable-mamba-shared-prefix-checkpoint
       - --async-scheduling
       - --enable-prompt-tokens-details
       - --enable-chunked-prefill
       - --disable-custom-all-reduce
-      # MTP speculative decoding, 3 draft tokens, index shared with the MTP
-      # iteration. Gain over n=2 (measured): decode code +12.7%, deep-context
-      # decode +19.7..+24.5%. Cost: KV pool -0.96%.
       - '--speculative-config={"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}'
-      # FULL_AND_PIECEWISE graphs; prefill capture sizes up to 512 tokens made
-      # cold prefill 35-45% faster (measured) for ~0.3 GiB more graph memory.
       - '--compilation-config={"cudagraph_mode": "FULL_AND_PIECEWISE", "prefill_cudagraph_capture_token_sizes": [1,2,3,4,6,8,12,16,24,32,40,48,64,128,256,512]}'
       - '--override-generation-config={"temperature":1.0,"top_p":0.95,"top_k":20,"min_p":0.0}'
-      # Vision on, bounded. The limit counts images in the whole prompt.
       - '--limit-mm-per-prompt={"image": 16}'
       - '--mm-processor-kwargs={"max_pixels": 1048576}'
-      # No template flag on purpose: the Qwen4 native renderer rejects Jinja
-      # templates (VLLMValidationError on every chat completion). The checkpoint's
-      # built-in encoder is used instead.
       - --reasoning-parser
       - qwen4
       - --enable-auto-tool-choice

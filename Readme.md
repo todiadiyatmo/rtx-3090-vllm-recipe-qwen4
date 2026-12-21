@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B-FP8 on 4× RTX 3090
 
-**Choose one of four backbones and one of two MTP heads** in the [recipe table](#recipe). [Build and verify the head](docs/heads.md) before selecting its Compose file. See [custom patches and overlays](#custom-patches-and-overlays) for the changes to vLLM.
+**Choose one of four backbones and one of two MTP heads, or the omp-v3 profile** in the [recipe table](#recipe). [Build and verify the head](docs/heads.md) before selecting its Compose file. See [custom patches and overlays](#custom-patches-and-overlays) for the changes to vLLM.
 
 The charts show ThinkingCap FP8 with Speedy K4. **C8 means chunked prefill with an 8,192-token budget per scheduler step, not concurrency 8.** Up to **6 sequences** share that budget. An individual prefill chunk can be smaller.
 
@@ -22,6 +22,21 @@ that every engine version or every Ampere GPU can run this model.
 | Disk (NVMe) | ~60 GB per checkpoint + ~26 GB image + compile caches |
 | Software | Docker Engine, Compose v2, NVIDIA Container Toolkit, driver for the CUDA 13.2 image, `hf` CLI (`pip install -U "huggingface_hub[cli]"`) |
 | Optional | GPU P2P via a patched driver; without one set `NCCL_P2P_DISABLE=1` in `.env` ([details](docs/vllm.md#gpu-to-gpu-transfers-p2p)) |
+
+## omp-v3 K3 throughput
+
+21 Dec 2026 · [omp-v3 profile](recipe/omp-v3/README.md) (Qwen FP8 + omp-v3 LoRA merged + matched MTP head, KV FP8, 8 GB pin, 8,192 tokens per step), same server with K4 and K3. Decode tok/s per stream (aggregate), median of 3 runs, 800 output tokens, temperature 0, `reasoning_effort: low`, `ignore_eos`. C = concurrent streams. Acceptance = accepted / drafted tokens, mean tokens per verification step.
+
+| Cell | K4 | K3 | K3 vs K4 | Acceptance K4 | Acceptance K3 |
+|---|---:|---:|---:|---|---|
+| C1 prose | 185.2 | **197.4** | +6.6% | 35.5% · 2.42 | 44.2% · 2.33 |
+| C1 code | **236.6** | 229.5 | −3.0% | 51.9% · 3.08 | 58.2% · 2.75 |
+| C4 prose | 123.9 (495.4) | **142.7 (570.8)** | +15.2% | 34.8% · 2.39 | 45.1% · 2.35 |
+| C4 code | 157.8 (631.2) | **161.2 (644.7)** | +2.2% | 50.0% · 3.00 | 59.3% · 2.78 |
+| C6 prose | 110.3 (662.1) | **122.0 (732.2)** | +10.6% | 35.6% · 2.42 | 45.6% · 2.37 |
+| C6 code | 137.0 (821.9) | **148.1 (888.4)** | +8.1% | 50.4% · 3.02 | 62.1% · 2.86 |
+
+KV pool 1,184,213 (K4) vs 1,194,634 tokens (K3). Decode differences below ±11% are within the run-to-run noise of this rig; K3 is the shipped choice because it wins the parallel cells and keeps the larger pool. The same K3 server with upstream fixes [#75342](https://github.com/vllm-project/vllm/pull/75342), [#75415](https://github.com/vllm-project/vllm/pull/75415) and [#71075](https://github.com/vllm-project/vllm/pull/71075) ported on top measured within −3.5…+8.4% of these K3 numbers, so they are not shipped as overlays.
 
 ## ThinkingCap FP8 · Speedy K4 throughput
 
@@ -58,12 +73,13 @@ for itself: decode code +12.7% and deep-context decode +19.7…+24.5% over n=2, 
 
 ## Recipe
 
-Both profiles use nightly `b9409713`, TP4 × EP, vision and native Qwen4 encoding (no Jinja). [Setup and run](docs/setup-and-run.md).
+All profiles use nightly `b9409713`, TP4 × EP, vision and native Qwen4 encoding (no Jinja). [Setup and run](docs/setup-and-run.md).
 
 | Profile | KV per GPU | Tokens per step (`--max-num-batched-tokens`) | Max concurrency (`--max-num-seqs`) |
 |---|---:|---:|---:|
 | Qwen 1207 K3 | 11 GB | 1,024 | 6 |
 | Speedy K4 · [C8](docs/gdn.md) | 8 GB | **8,192** | **6** |
+| [omp-v3 K3](recipe/omp-v3/README.md) · C8 | 8 GB | **8,192** | **6** |
 
 Choose the checkpoint with `MODEL_DIR` (and `SERVED_MODEL_NAME`) in `.env`:
 
@@ -78,12 +94,13 @@ Choose the checkpoint with `MODEL_DIR` (and `SERVED_MODEL_NAME`) in `.env`:
 |---|---:|---|---|
 | Original Qwen 1207 | 3 | [Qwen K3](recipe/yml-qwen4-35b-a3b-fp8-tp4.yml) | First three snapshots as-is; graft 1207 for ThinkingCap |
 | Speedy MTP M2 | 4 | [Speedy K4](recipe/speedy-k4.yml) | [Build the converted head and attach it to your backbone](docs/heads.md) |
+| omp-v3 matched head | 3 | [omp-v3 K3](recipe/omp-v3-k3.yml) | [Merge the LoRA and attach its head to Qwen FP8](recipe/omp-v3/README.md) |
 
 Changing K alone does not swap weights. All eight combinations passed a tensor-schema check, not eight server benchmarks. See [GDN measurements](docs/gdn.md) for the scope of the GPU tests.
 
 ## Custom patches and overlays
 
-Both Compose files mount these **seven files** read-only over nightly `b9409713`. The links point to the exact files shipped here. Verify them against [SHA256SUMS](recipe/overlay/SHA256SUMS) before starting the server.
+All three Compose files mount these **seven files** read-only over nightly `b9409713`. The links point to the exact files shipped here. Verify them against [SHA256SUMS](recipe/overlay/SHA256SUMS) before starting the server.
 
 | Overlay file | Source | What changes |
 |---|---|---|
@@ -107,7 +124,10 @@ Both Compose files mount these **seven files** read-only over nightly `b9409713`
 
 Version names point at the engine build the recipe was made with.
 
+- **Unreleased — 21 Dec 2026.** New omp-v3 K3 profile: [build script](recipe/omp-v3/build.py) merges the omp-v3 LoRA (250 BF16 tensors) into Qwen FP8 and attaches its matched MTP head as FP8, with a checksum manifest; [omp-v3-k3.yml](recipe/omp-v3-k3.yml) runs it with KV FP8, an 8 GB pin, 8,192 tokens per step and K3. K3 vs K4 throughput on this checkpoint added above. Compose files no longer carry comments; each setting is explained in [docs/vllm.md](docs/vllm.md).
+
 - **Unreleased — 15 Dec 2026.** ThinkingCap, two MTP choices, a cross-backbone head graft utility and FlashInfer GDN overlays. Speedy K4 now uses C8; the explicit CP branch remains experimental.
+  Prefix-cache retention `0` → `None` (dense) in both Compose files: branched follow-ups from a long prefix no longer recompute the prompt; KV pool and decode unchanged (tested 19 Dec 2026 on ThinkingCap + Speedy K4).
 
 - **v1.1.0 — 12 Dec 2026.** Engine moved to vLLM nightly `b9409713` (digest-pinned). One yml for three
   checkpoints (Qwen FP8, Swift FP8, Cyber FP8). Overlays now five files: #72130 (kept), #73349, #71944, #73730;
