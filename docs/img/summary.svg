@@ -1,199 +1,235 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1254 1254" role="img" aria-labelledby="ti de" font-family="system-ui,-apple-system,'Segoe UI',Inter,sans-serif">
-<title id="ti">ThinkingCap Qwen4 FP8 · Speedy K4 · 8,192 tokens per step · Max concurrency 6</title>
-<desc id="de">15 Dec 2026. Single-stream synthetic prompts, one sample per length. Cold prefill at 100K: 8,277 tok/s. Decode at 10K, 50K and 100K: 335.46, 324.90 and 263.55 tok/s. KV capacity 1,184,213 tokens; context limit 378,528.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1280 860" role="img" aria-labelledby="ti de" font-family="system-ui,-apple-system,'Segoe UI',Inter,sans-serif">
+<title id="ti">Qwen4-35B-A3B FP8 on 4x RTX 3090 — vLLM Benchmark (omp-v3 MTP K3)</title>
+<desc id="de">vLLM nightly 5abeebdb on 4x RTX 3090 (200W, PCIe, TP4xEP, FP8 KV 1,194,634 tokens, max context 378,528). Parallel decode C=6: 888.4 tok/s aggregate code (148.1/stream), 732.2 aggregate prose (122.0/stream). Single-stream decode C=1: 230.6 tok/s code, 194.1 tok/s prose, TTFT 53-61 ms. Cold prefill: 8,483 tok/s at 31K, 7,213 at 177K, 6,258 at 366K.</desc>
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="#05090f"/>
-<stop offset="0.5" stop-color="#081018"/>
-<stop offset="1" stop-color="#0b1420"/>
+<stop offset="0" stop-color="#050910"/>
+<stop offset="0.55" stop-color="#08111c"/>
+<stop offset="1" stop-color="#0b1624"/>
+</linearGradient>
+<linearGradient id="cardg" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#0e1a2a" stop-opacity="0.94"/>
+<stop offset="1" stop-color="#09121e" stop-opacity="0.94"/>
+</linearGradient>
+<linearGradient id="herog" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#0c2620" stop-opacity="0.96"/>
+<stop offset="1" stop-color="#091622" stop-opacity="0.96"/>
+</linearGradient>
+<linearGradient id="cyang" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#0b2030" stop-opacity="0.95"/>
+<stop offset="1" stop-color="#091420" stop-opacity="0.95"/>
+</linearGradient>
+<linearGradient id="blueg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#0e1b32" stop-opacity="0.95"/>
+<stop offset="1" stop-color="#091321" stop-opacity="0.95"/>
+</linearGradient>
+<linearGradient id="bar1" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#1e6f5c"/>
+<stop offset="1" stop-color="#3ddc6a"/>
+</linearGradient>
+<linearGradient id="bar2" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#15803d"/>
+<stop offset="0.5" stop-color="#22c55e"/>
+<stop offset="1" stop-color="#38e0e8"/>
 </linearGradient>
 <linearGradient id="waveg" x1="0" y1="0" x2="1" y2="0">
 <stop offset="0" stop-color="#3ddc6a" stop-opacity="0"/>
-<stop offset="0.35" stop-color="#3ddc6a" stop-opacity="0.55"/>
-<stop offset="0.7" stop-color="#38e0e8" stop-opacity="0.45"/>
+<stop offset="0.35" stop-color="#3ddc6a" stop-opacity="0.45"/>
+<stop offset="0.7" stop-color="#38e0e8" stop-opacity="0.4"/>
 <stop offset="1" stop-color="#38e0e8" stop-opacity="0"/>
 </linearGradient>
-<linearGradient id="waveg2" x1="0" y1="0" x2="1" y2="0">
-<stop offset="0" stop-color="#38e0e8" stop-opacity="0"/>
-<stop offset="0.5" stop-color="#2fb8d8" stop-opacity="0.35"/>
-<stop offset="1" stop-color="#3ddc6a" stop-opacity="0.3"/>
-</linearGradient>
-<linearGradient id="cardg" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="#0d1826" stop-opacity="0.92"/>
-<stop offset="1" stop-color="#081018" stop-opacity="0.92"/>
-</linearGradient>
-<linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
-<stop offset="0" stop-color="#0e7490"/>
-<stop offset="1" stop-color="#38e0e8"/>
-</linearGradient>
-<filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
-<feGaussianBlur stdDeviation="14" result="b"/>
+<filter id="softglow" x="-30%" y="-30%" width="160%" height="160%">
+<feGaussianBlur stdDeviation="5" result="b"/>
 <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
 </filter>
-<filter id="softglow" x="-40%" y="-40%" width="180%" height="180%">
-<feGaussianBlur stdDeviation="6" result="b"/>
-<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-</filter>
+<clipPath id="frameClip">
+<rect x="0" y="0" width="1280" height="860" rx="22"/>
+</clipPath>
 </defs>
-<rect width="1254" height="1254" fill="url(#bg)"/>
-<path d="M0 1140 C 300 1050 520 1230 780 1170 C 1000 1120 1140 1210 1254 1110 L1254 1254 L0 1254 Z" fill="#0a2a1c" opacity="0.35"/>
-<path d="M0 1180 C 280 1100 560 1260 840 1200 C 1040 1152 1160 1230 1254 1150" fill="none" stroke="url(#waveg)" stroke-width="7" opacity="0.55" filter="url(#glow)"/>
-<path d="M0 1230 C 320 1170 620 1300 900 1230 C 1080 1186 1180 1260 1254 1200" fill="none" stroke="url(#waveg2)" stroke-width="4" opacity="0.55" filter="url(#softglow)"/>
-<path d="M1254 120 C 1100 180 1160 320 1254 360" fill="none" stroke="url(#waveg)" stroke-width="3" opacity="0.5" filter="url(#softglow)"/>
-<g transform="translate(85 0)">
-<circle cx="1010" cy="150" r="90" fill="none" stroke="#12313f" stroke-width="26" opacity="0.5"/>
-<circle cx="1010" cy="150" r="90" fill="none" stroke="#155e3a" stroke-width="2" opacity="0.8"/>
-<circle cx="1010" cy="150" r="34" fill="none" stroke="#1c8a52" stroke-width="3" opacity="0.7" filter="url(#softglow)"/>
-<g stroke="#17b865" stroke-width="3" opacity="0.75">
-<line x1="1010" y1="70" x2="1010" y2="86"/>
-<line x1="1010" y1="214" x2="1010" y2="230"/>
-<line x1="930" y1="150" x2="946" y2="150"/>
-<line x1="1074" y1="150" x2="1090" y2="150"/>
-</g>
-</g>
+
+<g clip-path="url(#frameClip)">
+<!-- Canvas -->
+<rect x="0" y="0" width="1280" height="860" fill="url(#bg)"/>
+<path d="M0 785 C 320 725 600 840 900 790 C 1090 755 1190 810 1280 760 L1280 860 L0 860 Z" fill="#0a281d" opacity="0.32"/>
+<path d="M0 806 C 320 752 620 852 940 802 C 1100 774 1200 820 1280 782" fill="none" stroke="url(#waveg)" stroke-width="3.5" opacity="0.65" filter="url(#softglow)"/>
+
+<!-- Outer subtle border -->
+<rect x="1" y="1" width="1278" height="858" rx="21" fill="none" stroke="#1b3048" stroke-width="2"/>
+
+<!-- Header -->
 <g filter="url(#softglow)">
-<path d="M120 108 l26 -46 26 15 -26 46 z" fill="#2f9fd8"/>
-<path d="M176 62 l52 0 -26 46 -26 -15 z" fill="#bfe3f5"/>
-<path d="M150 108 l26 46 -26 15 -26 -15 z" fill="#1e78b0"/>
+<path d="M56 76 l19 -33 19 11 -19 33 z" fill="#2f9fd8"/>
+<path d="M97 43 l38 0 -19 33 -19 -11 z" fill="#bfe3f5"/>
+<path d="M78 76 l19 33 -19 11 -19 -11 z" fill="#1e78b0"/>
 </g>
-<text x="260" y="120" font-size="76" font-weight="700" fill="#f5f7fa">Qwen<tspan fill="#3ddc6a">4-35B FP8</tspan></text>
-<text x="262" y="172" font-size="34" fill="#8fa3b8">vLLM Inference Benchmark</text>
+<text x="156" y="84" font-size="50" font-weight="700" fill="#f5f8fc" letter-spacing="-0.5">Qwen<tspan fill="#3ddc6a">4-35B-A3B FP8</tspan></text>
+<text x="158" y="118" font-size="22" fill="#8ea4bb">vLLM on 4× RTX 3090 · omp-v3 Profile (MTP K3)</text>
+
+<!-- Header badges (right) -->
+<g font-size="14" font-weight="600">
+<rect x="866" y="52" width="150" height="32" rx="16" fill="#0d2536" stroke="#255473" stroke-width="1.2"/>
+<text x="941" y="73" fill="#7dd3fc" text-anchor="middle">nightly 5abeebdb</text>
+
+<rect x="1028" y="52" width="96" height="32" rx="16" fill="#0d2a22" stroke="#1f6d4c" stroke-width="1.2"/>
+<text x="1076" y="73" fill="#4ade80" text-anchor="middle">TP4 × EP</text>
+
+<rect x="1136" y="52" width="92" height="32" rx="16" fill="#151f36" stroke="#314a7a" stroke-width="1.2"/>
+<text x="1182" y="73" fill="#93c5fd" text-anchor="middle">5 overlays</text>
+
+<text x="1228" y="116" font-size="15" font-weight="500" fill="#6f87a0" text-anchor="end">FP8 KV · FlashInfer GDN · No NVLink</text>
+</g>
+
+<!-- LEFT COLUMN: CONFIG -->
 <g>
-<rect x="70" y="240" width="540" height="430" rx="22" fill="url(#cardg)" stroke="#28405a" stroke-width="1.5"/>
-<g stroke="#5fb3e8" stroke-width="2" fill="none">
-<circle cx="112" cy="286" r="10"/>
-<circle cx="112" cy="286" r="3.5"/>
-<g stroke-width="3">
-<line x1="112" y1="271" x2="112" y2="277"/>
-<line x1="112" y1="295" x2="112" y2="301"/>
-<line x1="97" y1="286" x2="103" y2="286"/>
-<line x1="121" y1="286" x2="127" y2="286"/>
-<line x1="101.4" y1="275.4" x2="105.6" y2="279.6"/>
-<line x1="118.4" y1="292.4" x2="122.6" y2="296.6"/>
-<line x1="122.6" y1="275.4" x2="118.4" y2="279.6"/>
-<line x1="105.6" y1="292.4" x2="101.4" y2="296.6"/>
+<rect x="52" y="154" width="524" height="368" rx="18" fill="url(#cardg)" stroke="#233a54" stroke-width="1.5"/>
+<g stroke="#5fb3e8" stroke-width="1.8" fill="none">
+<circle cx="88" cy="193" r="8.5"/>
+<circle cx="88" cy="193" r="3"/>
+<path d="M88 180 v4 M88 202 v4 M75 193 h4 M97 193 h4 M79 184 l3 3 M94 199 l3 3 M97 184 l-3 3 M82 199 l-3 3"/>
+</g>
+<text x="112" y="200" font-size="20" font-weight="700" fill="#dbe6f2" letter-spacing="2.5">CONFIG</text>
+<text x="546" y="198" font-size="14" font-weight="600" fill="#5fb3e8" text-anchor="end">omp-v3-mtp</text>
+
+<!-- Dividers -->
+<g stroke="#17283b" stroke-width="1">
+<line x1="80" y1="224" x2="548" y2="224"/>
+<line x1="80" y1="274" x2="548" y2="274"/>
+<line x1="80" y1="324" x2="548" y2="324"/>
+<line x1="80" y1="374" x2="548" y2="374"/>
+<line x1="80" y1="424" x2="548" y2="424"/>
+<line x1="80" y1="474" x2="548" y2="474"/>
+</g>
+
+<g font-size="16" fill="#7f96ad">
+<text x="84" y="255">Model</text>
+<text x="84" y="305">Engine</text>
+<text x="84" y="355">MTP Head</text>
+<text x="84" y="405">KV Cache</text>
+<text x="84" y="455">Context</text>
+<text x="84" y="505">Scheduler</text>
+</g>
+<g font-size="17" font-weight="600" fill="#edf3fa">
+<text x="206" y="255">Qwen4-35B-A3B FP8 + omp-v3</text>
+<text x="206" y="305">vLLM 5abeebdb · FlashInfer GDN</text>
+<text x="206" y="355">Matched K=3 (2.75–2.86× accept)</text>
+<text x="206" y="405">1,194,634 tokens (FP8 · 8 GB/GPU)</text>
+<text x="206" y="455">378,528 max tokens</text>
+<text x="206" y="505">8,192 tok/step · up to 6 streams</text>
 </g>
 </g>
-<text x="142" y="295" font-size="26" font-weight="700" fill="#dbe4ee" letter-spacing="3">CONFIG</text>
-<text x="574" y="291" font-size="17" font-weight="600" fill="#5fb3e8" text-anchor="end">TP4 × EP</text>
-<g font-size="19" fill="#8296ab">
-<text x="138" y="356">Model</text>
-<text x="138" y="414">vLLM</text>
-<text x="138" y="472">Prefill</text>
-<text x="138" y="530">MTP</text>
-<text x="138" y="588">KV Cache</text>
-<text x="138" y="646">CTX (Max)</text>
-</g>
-<g font-size="20" font-weight="600" fill="#eef3f8">
-<text x="270" y="356">ThinkingCap Qwen4 FP8</text>
-<text x="270" y="414">b9409713 · FlashInfer</text>
-<text x="270" y="472">8,192 tokens/step</text>
-<text x="270" y="530">Speedy M2 · 4 drafts</text>
-<text x="270" y="588">1,184,213 tokens (FP8)</text>
-<text x="270" y="646">378,528 tokens</text>
-</g>
-<g stroke="#182a3d" stroke-width="1">
-<line x1="104" y1="378" x2="576" y2="378"/>
-<line x1="104" y1="436" x2="576" y2="436"/>
-<line x1="104" y1="494" x2="576" y2="494"/>
-<line x1="104" y1="552" x2="576" y2="552"/>
-<line x1="104" y1="610" x2="576" y2="610"/>
-</g>
-<g stroke="#5fb3e8" stroke-width="1.8" fill="none" opacity="0.9" transform="translate(26 0)">
-<path d="M74 340 l10 -6 10 6 -10 6 z M74 340 v10 l10 6 v-10 M94 340 l-10 6 v10 l10 -6 z"/>
-<path d="M84 392 l10 6 -10 6 -10 -6 z M74 404 l10 6 10 -6 M74 398 l10 6 10 -6"/>
-<rect x="74" y="452" width="20" height="14" rx="3"/>
-<path d="M74 462 h20"/>
-<path d="M74 514 l10 6 -10 6 -10 -6 z M74 526 l10 6 10 -6"/>
-<ellipse cx="84" cy="574" rx="10" ry="4"/>
-<path d="M74 574 v10 c0 2.2 4.5 4 10 4 s10 -1.8 10 -4 v-10"/>
-<rect x="76" y="628" width="16" height="16" rx="2"/>
-<path d="M72 632 h4 M72 640 h4 M92 632 h4 M92 640 h4 M80 624 v4 M88 624 v4 M80 648 v4 M88 648 v4"/>
-</g>
-</g>
+
+<!-- LEFT COLUMN: HARDWARE -->
 <g>
-<rect x="70" y="706" width="540" height="330" rx="22" fill="url(#cardg)" stroke="#28405a" stroke-width="1.5"/>
-<g stroke="#5fb3e8" stroke-width="2" fill="none">
-<rect x="100" y="748" width="28" height="19" rx="2"/>
-<path d="M108 773 h12 M114 767 v6"/>
+<rect x="52" y="544" width="524" height="252" rx="18" fill="url(#cardg)" stroke="#233a54" stroke-width="1.5"/>
+<g stroke="#5fb3e8" stroke-width="1.8" fill="none">
+<rect x="78" y="575" width="22" height="15" rx="2"/>
+<path d="M84 595 h10 M89 590 v5"/>
 </g>
-<text x="142" y="765" font-size="26" font-weight="700" fill="#dbe4ee" letter-spacing="3">HARDWARE</text>
-<g font-size="19" fill="#8296ab">
-<text x="138" y="824">CPU</text>
-<text x="138" y="880">RAM</text>
-<text x="138" y="936">GPU</text>
-<text x="138" y="992">P2P</text>
+<text x="112" y="590" font-size="20" font-weight="700" fill="#dbe6f2" letter-spacing="2.5">HARDWARE</text>
+<text x="546" y="588" font-size="14" font-weight="500" fill="#7f96ad" text-anchor="end">Reference rig</text>
+
+<g stroke="#17283b" stroke-width="1">
+<line x1="80" y1="614" x2="548" y2="614"/>
+<line x1="80" y1="660" x2="548" y2="660"/>
+<line x1="80" y1="706" x2="548" y2="706"/>
+<line x1="80" y1="752" x2="548" y2="752"/>
 </g>
-<g font-size="20" font-weight="600" fill="#eef3f8">
-<text x="270" y="824">AMD EPYC 7252</text>
-<text x="270" y="880">128 GB</text>
-<text x="270" y="936">4x RTX 3090 @ 200 W</text>
-<text x="270" y="992">Enabled</text>
+
+<g font-size="16" fill="#7f96ad">
+<text x="84" y="643">GPUs</text>
+<text x="84" y="689">CPU</text>
+<text x="84" y="735">Host RAM</text>
+<text x="84" y="781">Interconnect</text>
 </g>
-<g stroke="#182a3d" stroke-width="1">
-<line x1="104" y1="846" x2="576" y2="846"/>
-<line x1="104" y1="902" x2="576" y2="902"/>
-<line x1="104" y1="958" x2="576" y2="958"/>
-</g>
-<g stroke="#5fb3e8" stroke-width="1.8" fill="none" opacity="0.9" transform="translate(26,0)">
-<rect x="76" y="806" width="16" height="16" rx="2"/>
-<path d="M72 810 h4 M72 818 h4 M92 810 h4 M92 818 h4 M80 802 v4 M88 802 v4 M80 826 v4 M88 826 v4"/>
-<path d="M74 862 h20 v14 h-20 z M78 866 v6 M84 866 v6 M90 866 v6"/>
-<rect x="74" y="918" width="20" height="13" rx="3"/>
-<circle cx="80" cy="924.5" r="3"/>
-<circle cx="88" cy="924.5" r="3"/>
-<circle cx="84" cy="977" r="4"/>
-<circle cx="72" cy="969" r="3"/>
-<circle cx="96" cy="969" r="3"/>
-<path d="M80.5 974 l-5 -2 M87.5 974 l5 -2"/>
+<g font-size="17" font-weight="600" fill="#edf3fa">
+<text x="206" y="643">4× RTX 3090 24 GB @ 200 W</text>
+<text x="206" y="689">AMD EPYC 7252</text>
+<text x="206" y="735">≥ 64 GB (PLE pinned in RAM)</text>
+<text x="206" y="781">PCIe P2P enabled (no NVLink)</text>
 </g>
 </g>
+
+<!-- RIGHT COLUMN: RESULTS CONTAINER -->
 <g>
-<rect x="644" y="240" width="540" height="796" rx="22" fill="url(#cardg)" stroke="#28405a" stroke-width="1.5"/>
-<g stroke="#5fb3e8" stroke-width="2.4">
-<line x1="686" y1="298" x2="686" y2="278"/>
-<line x1="695" y1="298" x2="695" y2="266"/>
-<line x1="704" y1="298" x2="704" y2="284"/>
+<rect x="600" y="154" width="628" height="642" rx="18" fill="url(#cardg)" stroke="#233a54" stroke-width="1.5"/>
+<g stroke="#3ddc6a" stroke-width="2.2" fill="none">
+<line x1="634" y1="201" x2="634" y2="189"/>
+<line x1="642" y1="201" x2="642" y2="181"/>
+<line x1="650" y1="201" x2="650" y2="185"/>
 </g>
-<text x="726" y="295" font-size="26" font-weight="700" fill="#dbe4ee" letter-spacing="3">RESULT</text>
-<rect x="676" y="330" width="476" height="196" rx="16" fill="#071a12" fill-opacity="0.55" stroke="#3ddc6a" stroke-width="2" filter="url(#softglow)"/>
-<g stroke="#3ddc6a" stroke-width="1.8" fill="none">
-<path d="M708 366 l16 9 -16 9 -16 -9 z"/>
-<path d="M692 382 l16 9 16 -9"/>
-<path d="M692 392 l16 9 16 -9"/>
+<text x="668" y="200" font-size="20" font-weight="700" fill="#dbe6f2" letter-spacing="2.5">THROUGHPUT</text>
+<text x="1198" y="198" font-size="14" font-weight="500" fill="#7f96ad" text-anchor="end">Median of 3 runs · 800 out tok</text>
+
+<!-- CARD 1 (HERO): PARALLEL DECODE C=6 -->
+<rect x="626" y="224" width="576" height="222" rx="16" fill="url(#herog)" stroke="#25855a" stroke-width="1.8"/>
+<text x="652" y="256" font-size="15" font-weight="700" fill="#6ee7b7" letter-spacing="1.8">PARALLEL DECODE · C=6</text>
+<rect x="1084" y="238" width="96" height="24" rx="12" fill="#133d2c" stroke="#22c55e" stroke-width="1"/>
+<text x="1132" y="254" font-size="12" font-weight="700" fill="#4ade80" text-anchor="middle">AGGREGATE</text>
+
+<text x="650" y="324" font-size="64" font-weight="800" fill="#4ade80" filter="url(#softglow)">888.4</text>
+<text x="844" y="316" font-size="22" font-weight="600" fill="#c7e6d6">tok/s</text>
+<text x="844" y="338" font-size="14" fill="#8bb8a3">code · 148.1/stream</text>
+
+<text x="1180" y="302" font-size="26" font-weight="700" fill="#e2f5ec" text-anchor="end">732.2 <tspan font-size="15" font-weight="500" fill="#8bb8a3">tok/s</tspan></text>
+<text x="1180" y="324" font-size="14" fill="#8bb8a3" text-anchor="end">prose · 122.0/stream</text>
+
+<!-- Mini scaling bar: C1 -> C4 -> C6 (code aggregate) -->
+<g font-size="13">
+<text x="652" y="368" fill="#8bb8a3" font-weight="600">C=1</text>
+<rect x="692" y="357" width="404" height="12" rx="6" fill="#0d2224"/>
+<rect x="692" y="357" width="105" height="12" rx="6" fill="url(#bar1)"/>
+<text x="1180" y="368" fill="#c7e6d6" font-weight="600" text-anchor="end">229.5</text>
+
+<text x="652" y="394" fill="#8bb8a3" font-weight="600">C=4</text>
+<rect x="692" y="383" width="404" height="12" rx="6" fill="#0d2224"/>
+<rect x="692" y="383" width="293" height="12" rx="6" fill="url(#bar1)"/>
+<text x="1180" y="394" fill="#c7e6d6" font-weight="600" text-anchor="end">644.7</text>
+
+<text x="652" y="420" fill="#4ade80" font-weight="700">C=6</text>
+<rect x="692" y="409" width="404" height="12" rx="6" fill="#0d2224"/>
+<rect x="692" y="409" width="404" height="12" rx="6" fill="url(#bar2)"/>
+<text x="1180" y="420" fill="#4ade80" font-weight="700" text-anchor="end">888.4</text>
 </g>
-<text x="742" y="392" font-size="24" font-weight="700" fill="#eafff0" letter-spacing="1.5">PREFILL COLD 100K</text>
-<text x="712" y="492" font-size="68" font-weight="800" fill="#3ddc6a" filter="url(#softglow)">8,277</text>
-<text x="942" y="492" font-size="26" fill="#7fd89a">tok/s</text>
-<rect x="676" y="556" width="476" height="196" rx="16" fill="#07161f" fill-opacity="0.55" stroke="#38bdf0" stroke-width="2" filter="url(#softglow)"/>
-<g filter="url(#softglow)">
-<path d="M712 592 l-14 24 h11 l-7 22 20 -27 h-11 z" fill="none" stroke="#38e0e8" stroke-width="2.2"/>
+
+<!-- CARD 2: SINGLE-STREAM DECODE C=1 (1 unified card) -->
+<rect x="626" y="464" width="576" height="148" rx="16" fill="url(#cyang)" stroke="#1f6f91" stroke-width="1.6"/>
+<text x="652" y="495" font-size="15" font-weight="700" fill="#7dd3fc" letter-spacing="1.8">SINGLE-STREAM DECODE · C=1</text>
+<text x="1180" y="495" font-size="13" font-weight="600" fill="#7fa8c4" text-anchor="end">TTFT 53–61 ms (short)</text>
+
+<text x="652" y="556" font-size="48" font-weight="800" fill="#38e0e8">230.6</text>
+<text x="794" y="548" font-size="18" font-weight="600" fill="#cbe9f5">tok/s</text>
+<text x="794" y="568" font-size="13" fill="#82adc4">code (5abeebdb)</text>
+
+<line x1="932" y1="516" x2="932" y2="574" stroke="#1b435c" stroke-width="1.5"/>
+
+<text x="958" y="556" font-size="44" font-weight="700" fill="#e0f2fe">194.1</text>
+<text x="1088" y="548" font-size="18" font-weight="600" fill="#cbe9f5">tok/s</text>
+<text x="1088" y="568" font-size="13" fill="#82adc4">prose</text>
+
+<text x="652" y="596" font-size="13" fill="#82adc4">MTP K3 acceptance: 58.2% code (2.75×) · 44.2% prose (2.33×) · 0 preemptions</text>
+
+<!-- CARD 3: COLD PREFILL -->
+<rect x="626" y="630" width="576" height="142" rx="16" fill="url(#blueg)" stroke="#2c4f82" stroke-width="1.6"/>
+<text x="652" y="660" font-size="15" font-weight="700" fill="#93c5fd" letter-spacing="1.8">COLD PREFILL · FLASHINFER GDN</text>
+<text x="1180" y="660" font-size="13" font-weight="600" fill="#7c9ac2" text-anchor="end">Solo prompt · 5abeebdb</text>
+
+<text x="652" y="720" font-size="48" font-weight="800" fill="#60a5fa">8,483</text>
+<text x="802" y="712" font-size="18" font-weight="600" fill="#d4e5fc">tok/s</text>
+<text x="802" y="732" font-size="13" fill="#85a4cc">at 31K prompt</text>
+
+<!-- Right sub-metrics -->
+<g font-size="15">
+<rect x="932" y="678" width="116" height="68" rx="10" fill="#0a1628" stroke="#1e3a5f" stroke-width="1"/>
+<text x="990" y="700" font-size="12" fill="#7c9ac2" text-anchor="middle">AT 177K</text>
+<text x="990" y="728" font-size="21" font-weight="700" fill="#dbeafe" text-anchor="middle">7,213</text>
+
+<rect x="1062" y="678" width="116" height="68" rx="10" fill="#0a1628" stroke="#1e3a5f" stroke-width="1"/>
+<text x="1120" y="700" font-size="12" fill="#7c9ac2" text-anchor="middle">AT 366K</text>
+<text x="1120" y="728" font-size="21" font-weight="700" fill="#dbeafe" text-anchor="middle">6,258</text>
 </g>
-<text x="742" y="618" font-size="24" font-weight="700" fill="#e6f6ff" letter-spacing="1.5">DECODE</text>
-<text x="712" y="680" font-size="26" font-weight="600" fill="#38e0e8">10K</text>
-<text x="816" y="680" font-size="34" font-weight="800" fill="#eafcff">335.46</text>
-<text x="975" y="680" font-size="22" fill="#9fd8ea">tok/s</text>
-<text x="712" y="728" font-size="26" font-weight="600" fill="#38e0e8">50K</text>
-<text x="816" y="728" font-size="34" font-weight="800" fill="#eafcff">324.90</text>
-<text x="975" y="728" font-size="22" fill="#9fd8ea">tok/s</text>
-<rect x="676" y="782" width="476" height="196" rx="16" fill="#071a20" fill-opacity="0.55" stroke="#38e0e8" stroke-width="2" filter="url(#softglow)"/>
-<g stroke="#38e0e8" stroke-width="2.2" fill="none">
-<circle cx="710" cy="822" r="10"/>
-<line x1="710" y1="822" x2="710" y2="815"/>
-<line x1="710" y1="808" x2="710" y2="805"/>
 </g>
-<text x="742" y="844" font-size="24" font-weight="700" fill="#e8feff" letter-spacing="1">DECODE AT 100K</text>
-<text x="712" y="942" font-size="60" font-weight="800" fill="#5ff0f5" filter="url(#softglow)">263.55</text>
-<text x="965" y="942" font-size="22" fill="#9fd8ea">tok/s</text>
-<g stroke="#1c7f8c" stroke-width="2.5" fill="none" opacity="0.85">
-<path d="M1030 968 a58 58 0 0 1 116 0"/>
-<line x1="1030" y1="968" x2="1038" y2="968"/>
-<line x1="1146" y1="968" x2="1138" y2="968"/>
-<line x1="1088" y1="910" x2="1088" y2="918"/>
-<line x1="1047" y1="927" x2="1052.6" y2="932.6"/>
-<line x1="1129" y1="927" x2="1123.4" y2="932.6"/>
-<line x1="1088" y1="968" x2="1120" y2="934"/>
+
+<!-- Footer -->
+<text x="640" y="832" font-size="14" fill="#6b829b" text-anchor="middle">vLLM nightly 5abeebdb · temp 0 · reasoning_effort low · ignore_eos · FP8 KV (8 GB/GPU pin) · all numbers measured on 4× RTX 3090</text>
 </g>
-</g>
-<text x="627" y="1084" font-size="18" fill="#99aec2" text-anchor="middle">15 Dec 2026 · Max concurrency: 6 · Test: 1 cold request per length · 512 output tokens</text>
 </svg>
