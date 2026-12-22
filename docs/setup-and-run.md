@@ -1,6 +1,6 @@
 # Setup and run
 
-These commands use **Qwen 1207 K3**. For ThinkingCap, prepare the [1207 head](heads.md) first; for Speedy K4 use the [separate build and launch instructions](../recipe/speedy/README.md). Do not run both profiles on the same GPUs at once.
+These commands use the **base file** (Qwen 1207 K3). For ThinkingCap, prepare the [1207 head](heads.md) first. For an overlay, add its file after the base: `-f recipe/qwen4-35b-a3b-fp8-tp4-speedy.yml` ([build](../recipe/speedy/README.md)), `-omp-v3-mtp.yml` ([build](../recipe/omp-v3/README.md)) or `-cyber.yml` (set `CYBER_DIR`). Run one profile at a time.
 
 One engine. Run everything from this repository's root. Every Compose call sets `--project-directory` and
 `--env-file` so paths resolve the same way regardless of where the yml lives.
@@ -14,7 +14,7 @@ One engine. Run everything from this repository's root. Every Compose call sets 
    hf download Qwen/Qwen4-35B-A3B-FP8 \
      --revision aeea6b313e3ce2b4df043194bcb0aa3a5a25ec9c \
      --local-dir ./models/Qwen4-35B-A3B-FP8
-   # or one of the fine-tunes (same yml, point MODEL_DIR at it):
+   # or Swift (base file, point MODEL_DIR at it) or Cyber (cyber overlay, CYBER_DIR):
    #   hf download ukisai/Swift-Qwen4-35B-A3B-FP8 --revision c9ab7645f3b6189146df38466aa398f662292976 --local-dir ./models/Swift-Qwen4-35B-A3B-FP8
    #   hf download sergiogmn/Qwen4-35B-A3B-Cyber-FP8 --revision 802a946648f356251cec29bcc72373f0a8ad0619 --local-dir ./models/Qwen4-35B-A3B-Cyber-FP8
    ```
@@ -36,8 +36,8 @@ One engine. Run everything from this repository's root. Every Compose call sets 
 3. **Validate and pull** (no build step; the image is a public tag, pinned by digest in `.env`)
 
    ```bash
-   docker compose --project-directory "$PWD" --env-file .env -f recipe/yml-qwen4-35b-a3b-fp8-tp4.yml config --quiet
-   docker compose --project-directory "$PWD" --env-file .env -f recipe/yml-qwen4-35b-a3b-fp8-tp4.yml pull vllm
+   docker compose --project-directory "$PWD" --env-file .env -f recipe/qwen4-35b-a3b-fp8-tp4-base.yml config --quiet
+   docker compose --project-directory "$PWD" --env-file .env -f recipe/qwen4-35b-a3b-fp8-tp4-base.yml pull vllm
    ```
 
    The image is a vLLM nightly (`5abeebdb`, ~25 GB on disk), pinned by digest in `.env`. Moving from the
@@ -48,8 +48,8 @@ One engine. Run everything from this repository's root. Every Compose call sets 
 4. **Start** (only on idle GPUs; nothing else may hold the four cards)
 
    ```bash
-   docker compose --project-directory "$PWD" --env-file .env -f recipe/yml-qwen4-35b-a3b-fp8-tp4.yml up -d vllm
-   docker compose --project-directory "$PWD" --env-file .env -f recipe/yml-qwen4-35b-a3b-fp8-tp4.yml logs -f vllm
+   docker compose --project-directory "$PWD" --env-file .env -f recipe/qwen4-35b-a3b-fp8-tp4-base.yml up -d vllm
+   docker compose --project-directory "$PWD" --env-file .env -f recipe/qwen4-35b-a3b-fp8-tp4-base.yml logs -f vllm
    ```
 
    Boot to healthy: about 2–3 minutes with warm compile caches (137 s measured); the first boot on a machine
@@ -81,12 +81,12 @@ One engine. Run everything from this repository's root. Every Compose call sets 
 
    ```bash
    mkdir -p logs
-   docker compose --project-directory "$PWD" --env-file .env -f recipe/yml-qwen4-35b-a3b-fp8-tp4.yml logs --no-color > "logs/vllm-$(date +%Y%m%d-%H%M%S).log"
-   docker compose --project-directory "$PWD" --env-file .env -f recipe/yml-qwen4-35b-a3b-fp8-tp4.yml down
+   docker compose --project-directory "$PWD" --env-file .env -f recipe/qwen4-35b-a3b-fp8-tp4-base.yml logs --no-color > "logs/vllm-$(date +%Y%m%d-%H%M%S).log"
+   docker compose --project-directory "$PWD" --env-file .env -f recipe/qwen4-35b-a3b-fp8-tp4-base.yml down
    ```
 
-   This yml declares its own Compose project name (`rtx3090x4-qwen4-recipe`), so `down` here cannot remove another
-   stack's containers. Keep `HOST_IP=127.0.0.1` unless a TLS/auth proxy is in front.
+   The base file declares the Compose project name (`qwen4-35b-a3b-fp8-tp4`), so `down` here cannot remove another
+   stack's containers, and it stops an overlay profile too. Keep `HOST_IP=127.0.0.1` unless a TLS/auth proxy is in front.
 
 ## Testing
 

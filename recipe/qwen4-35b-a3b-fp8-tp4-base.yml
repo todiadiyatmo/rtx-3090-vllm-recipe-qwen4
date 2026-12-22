@@ -1,4 +1,4 @@
-name: qwen4-speedy-k4
+name: qwen4-35b-a3b-fp8-tp4
 
 services:
   vllm:
@@ -24,7 +24,7 @@ services:
               capabilities: [gpu]
     volumes:
       - type: bind
-        source: ${MODEL_DIR:?Set MODEL_DIR to one complete checkpoint (see .env.example)}
+        source: ${MODEL_DIR:-./models/Qwen4-35B-A3B-FP8}
         target: /models/model
         read_only: true
         bind:
@@ -72,11 +72,11 @@ services:
       - --max-model-len
       - "378528"
       - --kv-cache-memory-bytes
-      - "8000000000"
+      - "11000000000"
       - --max-num-seqs
       - "6"
       - --max-num-batched-tokens
-      - "8192"
+      - "1024"
       - --kv-cache-dtype
       - fp8_e4m3
       - --enable-prefix-caching
@@ -89,7 +89,7 @@ services:
       - --enable-prompt-tokens-details
       - --enable-chunked-prefill
       - --disable-custom-all-reduce
-      - '--speculative-config={"method":"mtp","num_speculative_tokens":4,"index_share_for_mtp_iteration":true}'
+      - '--speculative-config={"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}'
       - '--compilation-config={"cudagraph_mode": "FULL_AND_PIECEWISE", "prefill_cudagraph_capture_token_sizes": [1,2,3,4,6,8,12,16,24,32,40,48,64,128,256,512]}'
       - '--override-generation-config={"temperature":1.0,"top_p":0.95,"top_k":20,"min_p":0.0}'
       - '--limit-mm-per-prompt={"image": 16}'
@@ -104,7 +104,7 @@ services:
       - --port
       - "8000"
     ports:
-      - "127.0.0.1:18052:8000"
+      - "${HOST_IP:-127.0.0.1}:${HOST_PORT:-8000}:8000"
     healthcheck:
       test: [CMD, curl, -sf, http://localhost:8000/health]
       interval: 15s

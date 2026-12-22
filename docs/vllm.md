@@ -1,7 +1,7 @@
 # vLLM recipe: configuration and notes
 
-Applies to [`recipe/yml-qwen4-35b-a3b-fp8-tp4.yml`](../recipe/yml-qwen4-35b-a3b-fp8-tp4.yml), one file for the official
-Qwen4-35B-A3B-FP8 and the Swift, Cyber and ThinkingCap FP8 fine-tunes (Qwen 1207 K3). See [head selection](heads.md) for ThinkingCap preparation or Speedy K4. How to start it: [setup-and-run.md](setup-and-run.md).
+Applies to [`recipe/qwen4-35b-a3b-fp8-tp4-base.yml`](../recipe/qwen4-35b-a3b-fp8-tp4-base.yml) (Qwen 1207 K3 for the official
+Qwen4-35B-A3B-FP8, Swift and ThinkingCap with the 1207 head) and the Cyber overlay, which uses the same settings. The Speedy and omp-v3 overlays change only the values noted in the [recipe table](../Readme.md#recipe). See [head selection](heads.md) for ThinkingCap preparation or Speedy K4. How to start it: [setup-and-run.md](setup-and-run.md).
 
 ## Engine and topology
 

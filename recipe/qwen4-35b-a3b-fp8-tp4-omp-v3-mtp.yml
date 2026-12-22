@@ -1,0 +1,56 @@
+services:
+  vllm:
+    volumes:
+      - type: bind
+        source: ${OMP_V3_DIR:-./models/Qwen4-35B-A3B-omp-v3-fp8}
+        target: /models/model
+        read_only: true
+        bind:
+          create_host_path: false
+    command:
+      - /models/model
+      - --trust-remote-code
+      - '--engram-config={"cpu_offload": true}'
+      - --served-model-name
+      - ${SERVED_MODEL_NAME:-qwen4-35b-a3b-omp-v3}
+      - --dtype
+      - bfloat16
+      - --tensor-parallel-size
+      - "4"
+      - --pipeline-parallel-size
+      - "1"
+      - --enable-expert-parallel
+      - --max-model-len
+      - "378528"
+      - --kv-cache-memory-bytes
+      - "8000000000"
+      - --max-num-seqs
+      - "6"
+      - --max-num-batched-tokens
+      - "8192"
+      - --kv-cache-dtype
+      - fp8_e4m3
+      - --enable-prefix-caching
+      - --prefix-match-unit
+      - "64"
+      - --prefix-cache-retention-interval
+      - "None"
+      - --enable-mamba-shared-prefix-checkpoint
+      - --async-scheduling
+      - --enable-prompt-tokens-details
+      - --enable-chunked-prefill
+      - --disable-custom-all-reduce
+      - '--speculative-config={"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}'
+      - '--compilation-config={"cudagraph_mode": "FULL_AND_PIECEWISE", "prefill_cudagraph_capture_token_sizes": [1,2,3,4,6,8,12,16,24,32,40,48,64,128,256,512]}'
+      - '--override-generation-config={"temperature":1.0,"top_p":0.95,"top_k":20,"min_p":0.0}'
+      - '--limit-mm-per-prompt={"image": 16}'
+      - '--mm-processor-kwargs={"max_pixels": 1048576}'
+      - --reasoning-parser
+      - qwen4
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - qwen4
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"

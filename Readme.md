@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B-FP8 on 4× RTX 3090
 
-**Choose one of four backbones and one of two MTP heads, or the omp-v3 profile** in the [recipe table](#recipe). [Build and verify the head](docs/heads.md) before selecting its Compose file. See [custom patches and overlays](#custom-patches-and-overlays) for the changes to vLLM.
+**One base Compose file plus three overlays** (Speedy K4, omp-v3 MTP, Cyber); see the [recipe table](#recipe). [Build and verify the head](docs/heads.md) before selecting its overlay. See [custom patches and overlays](#custom-patches-and-overlays) for the changes to vLLM.
 
 The charts show ThinkingCap FP8 with Speedy K4. **C8 means chunked prefill with an 8,192-token budget per scheduler step, not concurrency 8.** Up to **6 sequences** share that budget. An individual prefill chunk can be smaller.
 
@@ -73,15 +73,24 @@ for itself: decode code +12.7% and deep-context decode +19.7…+24.5% over n=2, 
 
 ## Recipe
 
-All profiles use nightly `5abeebdb`, TP4 × EP, vision and native Qwen4 encoding (no Jinja). [Setup and run](docs/setup-and-run.md).
+All profiles use nightly `5abeebdb`, TP4 × EP, KV FP8, vision and native Qwen4 encoding (no Jinja). [Setup and run](docs/setup-and-run.md).
 
-| Profile | KV per GPU | Tokens per step (`--max-num-batched-tokens`) | Max concurrency (`--max-num-seqs`) |
-|---|---:|---:|---:|
-| Qwen 1207 K3 | 11 GB | 1,024 | 6 |
-| Speedy K4 · [C8](docs/gdn.md) | 8 GB | **8,192** | **6** |
-| [omp-v3 K3](recipe/omp-v3/README.md) · C8 | 8 GB | **8,192** | **6** |
+[`qwen4-35b-a3b-fp8-tp4-base.yml`](recipe/qwen4-35b-a3b-fp8-tp4-base.yml) holds the image, GPUs, overlay mounts, environment, port and health check, and runs Qwen 1207 K3 from `MODEL_DIR`. An overlay is a second `-f` file on top of it that replaces only the model mount and the `command`:
 
-Choose the checkpoint with `MODEL_DIR` (and `SERVED_MODEL_NAME`) in `.env`:
+```bash
+dc=(docker compose --project-directory "$PWD" --env-file .env -f recipe/qwen4-35b-a3b-fp8-tp4-base.yml)
+"${dc[@]}" up -d vllm                                                   # base: Qwen 1207 K3
+"${dc[@]}" -f recipe/qwen4-35b-a3b-fp8-tp4-speedy.yml up -d vllm        # or one overlay
+```
+
+| Compose | Model directory (`.env`) | MTP | KV per GPU | Tokens per step (`--max-num-batched-tokens`) | Max concurrency (`--max-num-seqs`) |
+|---|---|---:|---:|---:|---:|
+| [base](recipe/qwen4-35b-a3b-fp8-tp4-base.yml) | `MODEL_DIR`: Qwen, Swift or ThinkingCap + 1207 head | K3 | 11 GB | 1,024 | 6 |
+| [+ speedy](recipe/qwen4-35b-a3b-fp8-tp4-speedy.yml) · [C8](docs/gdn.md) | `SPEEDY_DIR`: [backbone + Speedy M2 head](docs/heads.md) | K4 | 8 GB | **8,192** | **6** |
+| [+ omp-v3-mtp](recipe/qwen4-35b-a3b-fp8-tp4-omp-v3-mtp.yml) · C8 | `OMP_V3_DIR`: [omp-v3 LoRA merge + matched head](recipe/omp-v3/README.md) | K3 | 8 GB | **8,192** | **6** |
+| [+ cyber](recipe/qwen4-35b-a3b-fp8-tp4-cyber.yml) | `CYBER_DIR`: Cyber FP8 snapshot | K3 | 11 GB | 1,024 | 6 |
+
+Run one profile at a time; all share the project name `qwen4-35b-a3b-fp8-tp4`, so `down` works with any of the file sets. Pinned checkpoints:
 
 | Checkpoint | Revision | Notes |
 |---|---|---|
@@ -90,17 +99,11 @@ Choose the checkpoint with `MODEL_DIR` (and `SERVED_MODEL_NAME`) in `.env`:
 | [`sergiogmn/Qwen4-35B-A3B-Cyber-FP8`](https://huggingface.co/sergiogmn/Qwen4-35B-A3B-Cyber-FP8) | `802a9466` | Cyber fine-tune; MTP head = Qwen 1207 |
 | [`bottlecapai/ThinkingCap-Qwen4-35B-A3B-FP8`](https://huggingface.co/bottlecapai/ThinkingCap-Qwen4-35B-A3B-FP8) | `df738b74` | ThinkingCap fine-tune; replace the bundled older head with Qwen 1207 or Speedy M2 |
 
-| MTP option | Draft tokens | Compose | Model directory |
-|---|---:|---|---|
-| Original Qwen 1207 | 3 | [Qwen K3](recipe/yml-qwen4-35b-a3b-fp8-tp4.yml) | First three snapshots as-is; graft 1207 for ThinkingCap |
-| Speedy MTP M2 | 4 | [Speedy K4](recipe/speedy-k4.yml) | [Build the converted head and attach it to your backbone](docs/heads.md) |
-| omp-v3 matched head | 3 | [omp-v3 K3](recipe/omp-v3-k3.yml) | [Merge the LoRA and attach its head to Qwen FP8](recipe/omp-v3/README.md) |
-
 Changing K alone does not swap weights. All eight combinations passed a tensor-schema check, not eight server benchmarks. See [GDN measurements](docs/gdn.md) for the scope of the GPU tests.
 
 ## Custom patches and overlays
 
-All three Compose files mount these **five files** read-only over nightly `5abeebdb`. The links point to the exact files shipped here. Verify them against [SHA256SUMS](recipe/overlay/SHA256SUMS) before starting the server.
+The base file mounts these **five files** (every overlay inherits them) read-only over nightly `5abeebdb`. The links point to the exact files shipped here. Verify them against [SHA256SUMS](recipe/overlay/SHA256SUMS) before starting the server.
 
 | Overlay file | Source | What changes |
 |---|---|---|
@@ -121,9 +124,11 @@ FlashInfer GDN prefill on Ampere ([#63284](https://github.com/vllm-project/vllm/
 
 Version names point at the engine build the recipe was made with.
 
+- **Unreleased — 22 Dec 2026 (layout).** Compose split into one base file and three overlays: `qwen4-35b-a3b-fp8-tp4-base.yml` (Qwen 1207 K3, replaces `yml-qwen4-35b-a3b-fp8-tp4.yml`) plus `-speedy.yml` (replaces `speedy-k4.yml`), `-omp-v3-mtp.yml` (replaces `omp-v3-k3.yml`) and the new `-cyber.yml`. Settings per profile are unchanged; each overlay reads its own model directory variable (`SPEEDY_DIR`, `OMP_V3_DIR`, `CYBER_DIR`). The Speedy file no longer publishes a fixed test port. Only `config` was checked for the new layout; the Cyber profile was last served on `b9409713`.
+
 - **Unreleased — 22 Dec 2026.** Engine moved to vLLM nightly `5abeebdb` (digest-pinned; it includes [#63284](https://github.com/vllm-project/vllm/pull/63284), [#75342](https://github.com/vllm-project/vllm/pull/75342), [#75415](https://github.com/vllm-project/vllm/pull/75415) and [#71075](https://github.com/vllm-project/vllm/pull/71075)). Overlays seven → five: the two GDN files and the SM86 CP opt-in are dropped; #72130, #73349, #71944 and #73730 are re-ported onto `5abeebdb`, and the parser now also carries [#74816](https://github.com/vllm-project/vllm/pull/74816) (inline `<parameter=` text in arguments). Checked with the omp-v3 K3 profile: KV pool 1,194,634 tokens (unchanged), decode and cold prefill within run-to-run noise of `b9409713`, tool calls, the parser edge cases (`</function>`, CRLF, inline tags) and vision pass. The Qwen 1207 K3 and Speedy K4 files were updated the same way but not re-booted on `5abeebdb`; the throughput charts and tables are from `b9409713`.
 
-- **Unreleased — 21 Dec 2026.** New omp-v3 K3 profile: [build script](recipe/omp-v3/build.py) merges the omp-v3 LoRA (250 BF16 tensors) into Qwen FP8 and attaches its matched MTP head as FP8, with a checksum manifest; [omp-v3-k3.yml](recipe/omp-v3-k3.yml) runs it with KV FP8, an 8 GB pin, 8,192 tokens per step and K3. K3 vs K4 throughput on this checkpoint added above. Compose files no longer carry comments; each setting is explained in [docs/vllm.md](docs/vllm.md).
+- **Unreleased — 21 Dec 2026.** New omp-v3 K3 profile: [build script](recipe/omp-v3/build.py) merges the omp-v3 LoRA (250 BF16 tensors) into Qwen FP8 and attaches its matched MTP head as FP8, with a checksum manifest; the omp-v3 Compose file runs it with KV FP8, an 8 GB pin, 8,192 tokens per step and K3. K3 vs K4 throughput on this checkpoint added above. Compose files no longer carry comments; each setting is explained in [docs/vllm.md](docs/vllm.md).
 
 - **Unreleased — 15 Dec 2026.** ThinkingCap, two MTP choices, a cross-backbone head graft utility and FlashInfer GDN overlays. Speedy K4 now uses C8; the explicit CP branch remains experimental.
   Prefix-cache retention `0` → `None` (dense) in both Compose files: branched follow-ups from a long prefix no longer recompute the prompt; KV pool and decode unchanged (tested 19 Dec 2026 on ThinkingCap + Speedy K4).

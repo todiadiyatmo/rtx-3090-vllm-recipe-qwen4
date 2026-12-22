@@ -16,8 +16,8 @@ IMAGE=vllm/vllm-openai:nightly-5abeebdb5b181f4c625f00d58ae0cabb58c179d0@sha256:4
 docker run --rm --network none --cpus 3 --memory 16g --user "$(id -u):$(id -g)" \
   -v "$DATA:/inputs:ro" -v "$DATA/out:/out" -v "$PWD/recipe/speedy:/work:ro" \
   --entrypoint python3 "$IMAGE" -B /work/build.py /inputs/ref /inputs/think /inputs/speedy /out/M2
-export MODEL_DIR="$DATA/out/M2"
-(cd "$MODEL_DIR" && sha256sum -c "$OLDPWD/recipe/speedy/checkpoint.sha256")
+export SPEEDY_DIR="$DATA/out/M2"
+(cd "$SPEEDY_DIR" && sha256sum -c "$OLDPWD/recipe/speedy/checkpoint.sha256")
 (cd recipe/overlay && sha256sum -c SHA256SUMS)
 ```
 
@@ -25,17 +25,16 @@ export MODEL_DIR="$DATA/out/M2"
 
 ## Run and verify
 
-Prepare `.env` as in setup, with a fresh `VLLM_API_KEY` also exported in your shell. Leave `VLLM_IMAGE` unset. Use a free loopback port 18052 and idle GPUs. These commands assume Bash.
+Prepare `.env` as in setup, with `SPEEDY_DIR` pointing at the K4 directory and a fresh `VLLM_API_KEY` also exported in your shell. Leave `VLLM_IMAGE` unset. Use idle GPUs. These commands assume Bash.
 
 ```bash
 mkdir -p cache/{huggingface,torch_compile-qwen4,triton,torch_kernels}
-dc=(docker compose --project-directory "$PWD" --env-file .env -f recipe/speedy-k4.yml)
+dc=(docker compose --project-directory "$PWD" --env-file .env -f recipe/qwen4-35b-a3b-fp8-tp4-base.yml -f recipe/qwen4-35b-a3b-fp8-tp4-speedy.yml)
 "${dc[@]}" config -q
 "${dc[@]}" up -d vllm
-"${dc[@]}" port vllm 8000
 "${dc[@]}" exec -T vllm sh -c 'cd /usr/local/lib/python3.14/dist-packages && sha256sum -c -' < recipe/overlay/SHA256SUMS
-curl -fsS http://127.0.0.1:18052/health
-curl -fsS -H "Authorization: Bearer $VLLM_API_KEY" http://127.0.0.1:18052/v1/models
+curl -fsS "http://127.0.0.1:${HOST_PORT:-8000}/health"
+curl -fsS -H "Authorization: Bearer $VLLM_API_KEY" "http://127.0.0.1:${HOST_PORT:-8000}/v1/models"
 ```
 
-Check context 378528, TP4, EP, six sequences, **8 GB KV per GPU**, 8192 batched tokens, native Qwen4 parsing (no Jinja), and four accepted positions in `/metrics` after generation. Confirm streaming, tool arguments, vision and real prefix reuse before routing traffic. For the previous K4 settings, see [C8 rollback](../../docs/gdn.md). To switch heads, drain, run `"${dc[@]}" down`, restore the Qwen 1207 `MODEL_DIR` and start `recipe/yml-qwen4-35b-a3b-fp8-tp4.yml` per setup.
+Check context 378528, TP4, EP, six sequences, **8 GB KV per GPU**, 8192 batched tokens, native Qwen4 parsing (no Jinja), and four accepted positions in `/metrics` after generation. Confirm streaming, tool arguments, vision and real prefix reuse before routing traffic. For the previous K4 settings, see [C8 rollback](../../docs/gdn.md). To switch heads, drain, run `"${dc[@]}" down`, and start the base file alone (Qwen 1207 `MODEL_DIR`) per setup.

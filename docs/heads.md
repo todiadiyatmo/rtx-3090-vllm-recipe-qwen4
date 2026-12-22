@@ -4,7 +4,7 @@ Use only the pinned [four snapshots](../Readme.md#recipe). Work from the reposit
 
 ## Original Qwen 1207 (K3)
 
-Qwen, Swift and Cyber already contain the 1207 head. Set `MODEL_DIR` to the original snapshot. For ThinkingCap, fetch the reference index and three mixed shards and replace the older head first:
+Qwen, Swift and Cyber already contain the 1207 head. Set `MODEL_DIR` (base file) or `CYBER_DIR` (cyber overlay) to the original snapshot. For ThinkingCap, fetch the reference index and three mixed shards and replace the older head first:
 
 ```bash
 hf download Qwen/Qwen4-35B-A3B-FP8 --revision aeea6b313e3ce2b4df043194bcb0aa3a5a25ec9c --include 'model.safetensors.index.json' 'model-0003[123]-*.safetensors' --local-dir "$DATA/ref"
@@ -21,7 +21,7 @@ Follow the [pinned CPU conversion](../recipe/speedy/README.md#inputs-and-cpu-bui
 
 ```bash
 python3 recipe/speedy/graft.py "$BACKBONE" "$DATA/out/M2/model-mtp-fp8.safetensors" "$DATA/selected-k4"
-export MODEL_DIR="$DATA/selected-k4"
+export SPEEDY_DIR="$DATA/selected-k4"
 ```
 
 Run [K4 setup](../recipe/speedy/README.md#run-and-verify). The helper checks the converted head SHA-256, all 1,565 tensor names, types and shapes and reads back each copied range. It preserves the backbone's shard layout, so the ThinkingCap-only checksum manifest does not apply to other outputs. Omit the destination to check schema without writing weights. Verify generation, tool calls, vision, cache reuse and accepted positions on the target deployment before use.

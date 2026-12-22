@@ -22,7 +22,7 @@ The two GDN files of the `b9409713` release are gone: [#63284](https://github.co
 ```bash
 (cd recipe/overlay && sha256sum -c SHA256SUMS)       # on the host, from the repository root
 
-docker compose --project-directory "$PWD" --env-file .env -f recipe/yml-qwen4-35b-a3b-fp8-tp4.yml \
+docker compose --project-directory "$PWD" --env-file .env -f recipe/qwen4-35b-a3b-fp8-tp4-base.yml \
   exec vllm sh -c 'cd /usr/local/lib/python3.14/dist-packages && sha256sum \
   vllm/models/qwen4_exp/common/qsa.py vllm/models/qwen4_exp/nvidia/model.py \
   vllm/parser/qwen3.py vllm/parser/qwen4.py vllm/renderers/qwen4.py'
