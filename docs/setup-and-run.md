@@ -1,6 +1,6 @@
 # Setup and run
 
-These commands use the **base file** (Qwen 1207 K3). For ThinkingCap, prepare the [1207 head](heads.md) first. For an overlay, add its file after the base: `-f recipe/qwen4-35b-a3b-fp8-tp4-speedy.yml` ([build](../recipe/speedy/README.md)), `-omp-v3-mtp.yml` ([build](../recipe/omp-v3/README.md)) or `-cyber.yml` (set `CYBER_DIR`). Run one profile at a time.
+These commands use the **base file** (Qwen 1207 K3). For ThinkingCap, prepare the [1207 head](heads.md) first. For an overlay, add its file after the base: `-f recipe/qwen4-35b-a3b-fp8-tp4-speedy.yml` ([build](../recipe/speedy/README.md)), `-omp-v3-mtp.yml` ([build](../recipe/omp-v3/README.md)), `-dflash-offload.yml` ([drafter](../Readme.md#dflash-and-kv-offload)) or `-cyber.yml` (set `CYBER_DIR`). Run one profile at a time.
 
 One engine. Run everything from this repository's root. Every Compose call sets `--project-directory` and
 `--env-file` so paths resolve the same way regardless of where the yml lives.

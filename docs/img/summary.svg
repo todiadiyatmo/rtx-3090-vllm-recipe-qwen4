@@ -1,235 +1,114 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1280 860" role="img" aria-labelledby="ti de" font-family="system-ui,-apple-system,'Segoe UI',Inter,sans-serif">
-<title id="ti">Qwen4-35B-A3B FP8 on 4x RTX 3090 — vLLM Benchmark (omp-v3 MTP K3)</title>
-<desc id="de">vLLM nightly 5abeebdb on 4x RTX 3090 (200W, PCIe, TP4xEP, FP8 KV 1,194,634 tokens, max context 378,528). Parallel decode C=6: 888.4 tok/s aggregate code (148.1/stream), 732.2 aggregate prose (122.0/stream). Single-stream decode C=1: 230.6 tok/s code, 194.1 tok/s prose, TTFT 53-61 ms. Cold prefill: 8,483 tok/s at 31K, 7,213 at 177K, 6,258 at 366K.</desc>
-<defs>
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="#050910"/>
-<stop offset="0.55" stop-color="#08111c"/>
-<stop offset="1" stop-color="#0b1624"/>
-</linearGradient>
-<linearGradient id="cardg" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="#0e1a2a" stop-opacity="0.94"/>
-<stop offset="1" stop-color="#09121e" stop-opacity="0.94"/>
-</linearGradient>
-<linearGradient id="herog" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="#0c2620" stop-opacity="0.96"/>
-<stop offset="1" stop-color="#091622" stop-opacity="0.96"/>
-</linearGradient>
-<linearGradient id="cyang" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="#0b2030" stop-opacity="0.95"/>
-<stop offset="1" stop-color="#091420" stop-opacity="0.95"/>
-</linearGradient>
-<linearGradient id="blueg" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="#0e1b32" stop-opacity="0.95"/>
-<stop offset="1" stop-color="#091321" stop-opacity="0.95"/>
-</linearGradient>
-<linearGradient id="bar1" x1="0" y1="0" x2="1" y2="0">
-<stop offset="0" stop-color="#1e6f5c"/>
-<stop offset="1" stop-color="#3ddc6a"/>
-</linearGradient>
-<linearGradient id="bar2" x1="0" y1="0" x2="1" y2="0">
-<stop offset="0" stop-color="#15803d"/>
-<stop offset="0.5" stop-color="#22c55e"/>
-<stop offset="1" stop-color="#38e0e8"/>
-</linearGradient>
-<linearGradient id="waveg" x1="0" y1="0" x2="1" y2="0">
-<stop offset="0" stop-color="#3ddc6a" stop-opacity="0"/>
-<stop offset="0.35" stop-color="#3ddc6a" stop-opacity="0.45"/>
-<stop offset="0.7" stop-color="#38e0e8" stop-opacity="0.4"/>
-<stop offset="1" stop-color="#38e0e8" stop-opacity="0"/>
-</linearGradient>
-<filter id="softglow" x="-30%" y="-30%" width="160%" height="160%">
-<feGaussianBlur stdDeviation="5" result="b"/>
-<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-</filter>
-<clipPath id="frameClip">
-<rect x="0" y="0" width="1280" height="860" rx="22"/>
-</clipPath>
-</defs>
-
-<g clip-path="url(#frameClip)">
-<!-- Canvas -->
-<rect x="0" y="0" width="1280" height="860" fill="url(#bg)"/>
-<path d="M0 785 C 320 725 600 840 900 790 C 1090 755 1190 810 1280 760 L1280 860 L0 860 Z" fill="#0a281d" opacity="0.32"/>
-<path d="M0 806 C 320 752 620 852 940 802 C 1100 774 1200 820 1280 782" fill="none" stroke="url(#waveg)" stroke-width="3.5" opacity="0.65" filter="url(#softglow)"/>
-
-<!-- Outer subtle border -->
-<rect x="1" y="1" width="1278" height="858" rx="21" fill="none" stroke="#1b3048" stroke-width="2"/>
-
-<!-- Header -->
-<g filter="url(#softglow)">
-<path d="M56 76 l19 -33 19 11 -19 33 z" fill="#2f9fd8"/>
-<path d="M97 43 l38 0 -19 33 -19 -11 z" fill="#bfe3f5"/>
-<path d="M78 76 l19 33 -19 11 -19 -11 z" fill="#1e78b0"/>
-</g>
-<text x="156" y="84" font-size="50" font-weight="700" fill="#f5f8fc" letter-spacing="-0.5">Qwen<tspan fill="#3ddc6a">4-35B-A3B FP8</tspan></text>
-<text x="158" y="118" font-size="22" fill="#8ea4bb">vLLM on 4× RTX 3090 · omp-v3 Profile (MTP K3)</text>
-
-<!-- Header badges (right) -->
-<g font-size="14" font-weight="600">
-<rect x="866" y="52" width="150" height="32" rx="16" fill="#0d2536" stroke="#255473" stroke-width="1.2"/>
-<text x="941" y="73" fill="#7dd3fc" text-anchor="middle">nightly 5abeebdb</text>
-
-<rect x="1028" y="52" width="96" height="32" rx="16" fill="#0d2a22" stroke="#1f6d4c" stroke-width="1.2"/>
-<text x="1076" y="73" fill="#4ade80" text-anchor="middle">TP4 × EP</text>
-
-<rect x="1136" y="52" width="92" height="32" rx="16" fill="#151f36" stroke="#314a7a" stroke-width="1.2"/>
-<text x="1182" y="73" fill="#93c5fd" text-anchor="middle">5 overlays</text>
-
-<text x="1228" y="116" font-size="15" font-weight="500" fill="#6f87a0" text-anchor="end">FP8 KV · FlashInfer GDN · No NVLink</text>
-</g>
-
-<!-- LEFT COLUMN: CONFIG -->
-<g>
-<rect x="52" y="154" width="524" height="368" rx="18" fill="url(#cardg)" stroke="#233a54" stroke-width="1.5"/>
-<g stroke="#5fb3e8" stroke-width="1.8" fill="none">
-<circle cx="88" cy="193" r="8.5"/>
-<circle cx="88" cy="193" r="3"/>
-<path d="M88 180 v4 M88 202 v4 M75 193 h4 M97 193 h4 M79 184 l3 3 M94 199 l3 3 M97 184 l-3 3 M82 199 l-3 3"/>
-</g>
-<text x="112" y="200" font-size="20" font-weight="700" fill="#dbe6f2" letter-spacing="2.5">CONFIG</text>
-<text x="546" y="198" font-size="14" font-weight="600" fill="#5fb3e8" text-anchor="end">omp-v3-mtp</text>
-
-<!-- Dividers -->
-<g stroke="#17283b" stroke-width="1">
-<line x1="80" y1="224" x2="548" y2="224"/>
-<line x1="80" y1="274" x2="548" y2="274"/>
-<line x1="80" y1="324" x2="548" y2="324"/>
-<line x1="80" y1="374" x2="548" y2="374"/>
-<line x1="80" y1="424" x2="548" y2="424"/>
-<line x1="80" y1="474" x2="548" y2="474"/>
-</g>
-
-<g font-size="16" fill="#7f96ad">
-<text x="84" y="255">Model</text>
-<text x="84" y="305">Engine</text>
-<text x="84" y="355">MTP Head</text>
-<text x="84" y="405">KV Cache</text>
-<text x="84" y="455">Context</text>
-<text x="84" y="505">Scheduler</text>
-</g>
-<g font-size="17" font-weight="600" fill="#edf3fa">
-<text x="206" y="255">Qwen4-35B-A3B FP8 + omp-v3</text>
-<text x="206" y="305">vLLM 5abeebdb · FlashInfer GDN</text>
-<text x="206" y="355">Matched K=3 (2.75–2.86× accept)</text>
-<text x="206" y="405">1,194,634 tokens (FP8 · 8 GB/GPU)</text>
-<text x="206" y="455">378,528 max tokens</text>
-<text x="206" y="505">8,192 tok/step · up to 6 streams</text>
-</g>
-</g>
-
-<!-- LEFT COLUMN: HARDWARE -->
-<g>
-<rect x="52" y="544" width="524" height="252" rx="18" fill="url(#cardg)" stroke="#233a54" stroke-width="1.5"/>
-<g stroke="#5fb3e8" stroke-width="1.8" fill="none">
-<rect x="78" y="575" width="22" height="15" rx="2"/>
-<path d="M84 595 h10 M89 590 v5"/>
-</g>
-<text x="112" y="590" font-size="20" font-weight="700" fill="#dbe6f2" letter-spacing="2.5">HARDWARE</text>
-<text x="546" y="588" font-size="14" font-weight="500" fill="#7f96ad" text-anchor="end">Reference rig</text>
-
-<g stroke="#17283b" stroke-width="1">
-<line x1="80" y1="614" x2="548" y2="614"/>
-<line x1="80" y1="660" x2="548" y2="660"/>
-<line x1="80" y1="706" x2="548" y2="706"/>
-<line x1="80" y1="752" x2="548" y2="752"/>
-</g>
-
-<g font-size="16" fill="#7f96ad">
-<text x="84" y="643">GPUs</text>
-<text x="84" y="689">CPU</text>
-<text x="84" y="735">Host RAM</text>
-<text x="84" y="781">Interconnect</text>
-</g>
-<g font-size="17" font-weight="600" fill="#edf3fa">
-<text x="206" y="643">4× RTX 3090 24 GB @ 200 W</text>
-<text x="206" y="689">AMD EPYC 7252</text>
-<text x="206" y="735">≥ 64 GB (PLE pinned in RAM)</text>
-<text x="206" y="781">PCIe P2P enabled (no NVLink)</text>
-</g>
-</g>
-
-<!-- RIGHT COLUMN: RESULTS CONTAINER -->
-<g>
-<rect x="600" y="154" width="628" height="642" rx="18" fill="url(#cardg)" stroke="#233a54" stroke-width="1.5"/>
-<g stroke="#3ddc6a" stroke-width="2.2" fill="none">
-<line x1="634" y1="201" x2="634" y2="189"/>
-<line x1="642" y1="201" x2="642" y2="181"/>
-<line x1="650" y1="201" x2="650" y2="185"/>
-</g>
-<text x="668" y="200" font-size="20" font-weight="700" fill="#dbe6f2" letter-spacing="2.5">THROUGHPUT</text>
-<text x="1198" y="198" font-size="14" font-weight="500" fill="#7f96ad" text-anchor="end">Median of 3 runs · 800 out tok</text>
-
-<!-- CARD 1 (HERO): PARALLEL DECODE C=6 -->
-<rect x="626" y="224" width="576" height="222" rx="16" fill="url(#herog)" stroke="#25855a" stroke-width="1.8"/>
-<text x="652" y="256" font-size="15" font-weight="700" fill="#6ee7b7" letter-spacing="1.8">PARALLEL DECODE · C=6</text>
-<rect x="1084" y="238" width="96" height="24" rx="12" fill="#133d2c" stroke="#22c55e" stroke-width="1"/>
-<text x="1132" y="254" font-size="12" font-weight="700" fill="#4ade80" text-anchor="middle">AGGREGATE</text>
-
-<text x="650" y="324" font-size="64" font-weight="800" fill="#4ade80" filter="url(#softglow)">888.4</text>
-<text x="844" y="316" font-size="22" font-weight="600" fill="#c7e6d6">tok/s</text>
-<text x="844" y="338" font-size="14" fill="#8bb8a3">code · 148.1/stream</text>
-
-<text x="1180" y="302" font-size="26" font-weight="700" fill="#e2f5ec" text-anchor="end">732.2 <tspan font-size="15" font-weight="500" fill="#8bb8a3">tok/s</tspan></text>
-<text x="1180" y="324" font-size="14" fill="#8bb8a3" text-anchor="end">prose · 122.0/stream</text>
-
-<!-- Mini scaling bar: C1 -> C4 -> C6 (code aggregate) -->
-<g font-size="13">
-<text x="652" y="368" fill="#8bb8a3" font-weight="600">C=1</text>
-<rect x="692" y="357" width="404" height="12" rx="6" fill="#0d2224"/>
-<rect x="692" y="357" width="105" height="12" rx="6" fill="url(#bar1)"/>
-<text x="1180" y="368" fill="#c7e6d6" font-weight="600" text-anchor="end">229.5</text>
-
-<text x="652" y="394" fill="#8bb8a3" font-weight="600">C=4</text>
-<rect x="692" y="383" width="404" height="12" rx="6" fill="#0d2224"/>
-<rect x="692" y="383" width="293" height="12" rx="6" fill="url(#bar1)"/>
-<text x="1180" y="394" fill="#c7e6d6" font-weight="600" text-anchor="end">644.7</text>
-
-<text x="652" y="420" fill="#4ade80" font-weight="700">C=6</text>
-<rect x="692" y="409" width="404" height="12" rx="6" fill="#0d2224"/>
-<rect x="692" y="409" width="404" height="12" rx="6" fill="url(#bar2)"/>
-<text x="1180" y="420" fill="#4ade80" font-weight="700" text-anchor="end">888.4</text>
-</g>
-
-<!-- CARD 2: SINGLE-STREAM DECODE C=1 (1 unified card) -->
-<rect x="626" y="464" width="576" height="148" rx="16" fill="url(#cyang)" stroke="#1f6f91" stroke-width="1.6"/>
-<text x="652" y="495" font-size="15" font-weight="700" fill="#7dd3fc" letter-spacing="1.8">SINGLE-STREAM DECODE · C=1</text>
-<text x="1180" y="495" font-size="13" font-weight="600" fill="#7fa8c4" text-anchor="end">TTFT 53–61 ms (short)</text>
-
-<text x="652" y="556" font-size="48" font-weight="800" fill="#38e0e8">230.6</text>
-<text x="794" y="548" font-size="18" font-weight="600" fill="#cbe9f5">tok/s</text>
-<text x="794" y="568" font-size="13" fill="#82adc4">code (5abeebdb)</text>
-
-<line x1="932" y1="516" x2="932" y2="574" stroke="#1b435c" stroke-width="1.5"/>
-
-<text x="958" y="556" font-size="44" font-weight="700" fill="#e0f2fe">194.1</text>
-<text x="1088" y="548" font-size="18" font-weight="600" fill="#cbe9f5">tok/s</text>
-<text x="1088" y="568" font-size="13" fill="#82adc4">prose</text>
-
-<text x="652" y="596" font-size="13" fill="#82adc4">MTP K3 acceptance: 58.2% code (2.75×) · 44.2% prose (2.33×) · 0 preemptions</text>
-
-<!-- CARD 3: COLD PREFILL -->
-<rect x="626" y="630" width="576" height="142" rx="16" fill="url(#blueg)" stroke="#2c4f82" stroke-width="1.6"/>
-<text x="652" y="660" font-size="15" font-weight="700" fill="#93c5fd" letter-spacing="1.8">COLD PREFILL · FLASHINFER GDN</text>
-<text x="1180" y="660" font-size="13" font-weight="600" fill="#7c9ac2" text-anchor="end">Solo prompt · 5abeebdb</text>
-
-<text x="652" y="720" font-size="48" font-weight="800" fill="#60a5fa">8,483</text>
-<text x="802" y="712" font-size="18" font-weight="600" fill="#d4e5fc">tok/s</text>
-<text x="802" y="732" font-size="13" fill="#85a4cc">at 31K prompt</text>
-
-<!-- Right sub-metrics -->
-<g font-size="15">
-<rect x="932" y="678" width="116" height="68" rx="10" fill="#0a1628" stroke="#1e3a5f" stroke-width="1"/>
-<text x="990" y="700" font-size="12" fill="#7c9ac2" text-anchor="middle">AT 177K</text>
-<text x="990" y="728" font-size="21" font-weight="700" fill="#dbeafe" text-anchor="middle">7,213</text>
-
-<rect x="1062" y="678" width="116" height="68" rx="10" fill="#0a1628" stroke="#1e3a5f" stroke-width="1"/>
-<text x="1120" y="700" font-size="12" fill="#7c9ac2" text-anchor="middle">AT 366K</text>
-<text x="1120" y="728" font-size="21" font-weight="700" fill="#dbeafe" text-anchor="middle">6,258</text>
-</g>
-</g>
-
-<!-- Footer -->
-<text x="640" y="832" font-size="14" fill="#6b829b" text-anchor="middle">vLLM nightly 5abeebdb · temp 0 · reasoning_effort low · ignore_eos · FP8 KV (8 GB/GPU pin) · all numbers measured on 4× RTX 3090</text>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 860" width="1280" height="860" role="img" aria-label="Qwen4-35B-A3B FP8 with omp-v3 on 4x RTX 3090. Decode per stream in tok/s for MTP K3, DFlash K5, and DFlash K5 with 32 GiB RAM offload. Code: 217, 310, 281 at 1 stream; 166, 207, 201 at 4; 139, 179, 170 at 6. Prose: 184, 197, 206 at 1; 134, 143, 142 at 4; 115, 126, 122 at 6. With offload, six 130K-token sessions lost 0 of 30 cached contexts and the median time to first token was 1.15 s." font-family="Arial, Helvetica, sans-serif">
+<rect x="1" y="1" width="1278" height="858" rx="21" fill="#08111c" stroke="#1b3048" stroke-width="2"/>
+<text x="52" y="84" font-size="44" fill="#f5f8fc" font-weight="700" text-anchor="start">Qwen4-35B-A3B FP8</text>
+<text x="52" y="118" font-size="20" fill="#8ea4bb" font-weight="400" text-anchor="start">vLLM on 4× RTX 3090 · omp-v3 · DFlash K5 with 32 GiB RAM offload (recommended)</text>
+<rect x="52" y="154" width="508" height="390" rx="18" fill="#0c1725" stroke="#233a54" stroke-width="1.5"/>
+<text x="80" y="196" font-size="18" fill="#dbe6f2" font-weight="700" text-anchor="start">CONFIG</text>
+<line x1="80" y1="214" x2="532" y2="214" stroke="#17283b"/>
+<text x="82" y="243" font-size="16" fill="#8ea4bb" font-weight="400" text-anchor="start">Model</text>
+<text x="202" y="243" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">Qwen4-35B-A3B FP8 + omp-v3</text>
+<line x1="80" y1="260" x2="532" y2="260" stroke="#17283b"/>
+<text x="82" y="289" font-size="16" fill="#8ea4bb" font-weight="400" text-anchor="start">Engine</text>
+<text x="202" y="289" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">vLLM nightly 5abeebdb</text>
+<line x1="80" y1="306" x2="532" y2="306" stroke="#17283b"/>
+<text x="82" y="335" font-size="16" fill="#8ea4bb" font-weight="400" text-anchor="start">Drafter</text>
+<text x="202" y="335" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">DFlash, 5 draft tokens</text>
+<line x1="80" y1="352" x2="532" y2="352" stroke="#17283b"/>
+<text x="82" y="381" font-size="16" fill="#8ea4bb" font-weight="400" text-anchor="start">KV cache</text>
+<text x="202" y="381" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">1,238,465 tokens, FP8</text>
+<line x1="80" y1="398" x2="532" y2="398" stroke="#17283b"/>
+<text x="82" y="427" font-size="16" fill="#8ea4bb" font-weight="400" text-anchor="start">KV offload</text>
+<text x="202" y="427" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">32 GiB of host RAM</text>
+<line x1="80" y1="444" x2="532" y2="444" stroke="#17283b"/>
+<text x="82" y="473" font-size="16" fill="#8ea4bb" font-weight="400" text-anchor="start">Context</text>
+<text x="202" y="473" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">378,528 tokens</text>
+<line x1="80" y1="490" x2="532" y2="490" stroke="#17283b"/>
+<text x="82" y="519" font-size="16" fill="#8ea4bb" font-weight="400" text-anchor="start">Scheduler</text>
+<text x="202" y="519" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">8,192 tokens/step, 6 streams</text>
+<rect x="52" y="566" width="508" height="238" rx="18" fill="#0c1725" stroke="#233a54" stroke-width="1.5"/>
+<text x="80" y="608" font-size="18" fill="#dbe6f2" font-weight="700" text-anchor="start">HARDWARE</text>
+<line x1="80" y1="626" x2="532" y2="626" stroke="#17283b"/>
+<text x="82" y="660.333" font-size="16" fill="#8ea4bb" font-weight="400" text-anchor="start">GPUs</text>
+<text x="202" y="660.333" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">4× RTX 3090 24 GB @ 200 W</text>
+<line x1="80" y1="682.667" x2="532" y2="682.667" stroke="#17283b"/>
+<text x="82" y="717" font-size="16" fill="#8ea4bb" font-weight="400" text-anchor="start">CPU</text>
+<text x="202" y="717" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">AMD EPYC 7252</text>
+<line x1="80" y1="739.333" x2="532" y2="739.333" stroke="#17283b"/>
+<text x="82" y="773.667" font-size="16" fill="#8ea4bb" font-weight="400" text-anchor="start">Link</text>
+<text x="202" y="773.667" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">PCIe P2P, no NVLink</text>
+<rect x="584" y="154" width="644" height="252" rx="18" fill="#0c1725" stroke="#233a54" stroke-width="1.5"/>
+<text x="612" y="196" font-size="18" fill="#dbe6f2" font-weight="700" text-anchor="start">CODE</text>
+<text x="1200" y="196" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="end">tok/s per stream</text>
+<rect x="614" y="212" width="14" height="14" rx="3" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
+<text x="635" y="224" font-size="14" fill="#c5d3e2" font-weight="500" text-anchor="start">MTP K3</text>
+<rect x="744" y="212" width="14" height="14" rx="3" fill="#a78bfa" stroke="none" stroke-width="1.5"/>
+<text x="765" y="224" font-size="14" fill="#c5d3e2" font-weight="500" text-anchor="start">DFlash K5</text>
+<rect x="874" y="212" width="14" height="14" rx="3" fill="#3ddc6a" stroke="none" stroke-width="1.5"/>
+<text x="895" y="224" font-size="14" fill="#c5d3e2" font-weight="500" text-anchor="start">DFlash K5 + 32 GiB offload</text>
+<line x1="612" y1="366" x2="1200" y2="366" stroke="#2b4562"/>
+<rect x="630" y="294.508" width="49.3333" height="71.4922" rx="5" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
+<text x="654.667" y="287.508" font-size="14" fill="#8aa0b8" font-weight="700" text-anchor="middle">217</text>
+<rect x="685.333" y="264" width="49.3333" height="102" rx="5" fill="#a78bfa" stroke="none" stroke-width="1.5"/>
+<text x="710" y="257" font-size="14" fill="#a78bfa" font-weight="700" text-anchor="middle">310</text>
+<rect x="740.667" y="273.521" width="49.3333" height="92.4787" rx="5" fill="#3ddc6a" stroke="none" stroke-width="1.5"/>
+<text x="765.333" y="266.521" font-size="14" fill="#3ddc6a" font-weight="700" text-anchor="middle">281</text>
+<text x="710" y="390" font-size="14" fill="#8ea4bb" font-weight="600" text-anchor="middle">1 stream</text>
+<rect x="826" y="311.211" width="49.3333" height="54.7888" rx="5" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
+<text x="850.667" y="304.211" font-size="14" fill="#8aa0b8" font-weight="700" text-anchor="middle">166</text>
+<rect x="881.333" y="297.868" width="49.3333" height="68.1318" rx="5" fill="#a78bfa" stroke="none" stroke-width="1.5"/>
+<text x="906" y="290.868" font-size="14" fill="#a78bfa" font-weight="700" text-anchor="middle">207</text>
+<rect x="936.667" y="299.911" width="49.3333" height="66.0891" rx="5" fill="#3ddc6a" stroke="none" stroke-width="1.5"/>
+<text x="961.333" y="292.911" font-size="14" fill="#3ddc6a" font-weight="700" text-anchor="middle">201</text>
+<text x="906" y="390" font-size="14" fill="#8ea4bb" font-weight="600" text-anchor="middle">4 streams</text>
+<rect x="1022" y="320.304" width="49.3333" height="45.6957" rx="5" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
+<text x="1046.67" y="313.304" font-size="14" fill="#8aa0b8" font-weight="700" text-anchor="middle">139</text>
+<rect x="1077.33" y="307.093" width="49.3333" height="58.907" rx="5" fill="#a78bfa" stroke="none" stroke-width="1.5"/>
+<text x="1102" y="300.093" font-size="14" fill="#a78bfa" font-weight="700" text-anchor="middle">179</text>
+<rect x="1132.67" y="309.992" width="49.3333" height="56.0078" rx="5" fill="#3ddc6a" stroke="none" stroke-width="1.5"/>
+<text x="1157.33" y="302.992" font-size="14" fill="#3ddc6a" font-weight="700" text-anchor="middle">170</text>
+<text x="1102" y="390" font-size="14" fill="#8ea4bb" font-weight="600" text-anchor="middle">6 streams</text>
+<rect x="584" y="428" width="644" height="252" rx="18" fill="#0c1725" stroke="#233a54" stroke-width="1.5"/>
+<text x="612" y="470" font-size="18" fill="#dbe6f2" font-weight="700" text-anchor="start">PROSE</text>
+<text x="1200" y="470" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="end">tok/s per stream</text>
+<rect x="614" y="486" width="14" height="14" rx="3" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
+<text x="635" y="498" font-size="14" fill="#c5d3e2" font-weight="500" text-anchor="start">MTP K3</text>
+<rect x="744" y="486" width="14" height="14" rx="3" fill="#a78bfa" stroke="none" stroke-width="1.5"/>
+<text x="765" y="498" font-size="14" fill="#c5d3e2" font-weight="500" text-anchor="start">DFlash K5</text>
+<rect x="874" y="486" width="14" height="14" rx="3" fill="#3ddc6a" stroke="none" stroke-width="1.5"/>
+<text x="895" y="498" font-size="14" fill="#c5d3e2" font-weight="500" text-anchor="start">DFlash K5 + 32 GiB offload</text>
+<line x1="612" y1="640" x2="1200" y2="640" stroke="#2b4562"/>
+<rect x="630" y="579.38" width="49.3333" height="60.6202" rx="5" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
+<text x="654.667" y="572.38" font-size="14" fill="#8aa0b8" font-weight="700" text-anchor="middle">184</text>
+<rect x="685.333" y="575.196" width="49.3333" height="64.8043" rx="5" fill="#a78bfa" stroke="none" stroke-width="1.5"/>
+<text x="710" y="568.196" font-size="14" fill="#a78bfa" font-weight="700" text-anchor="middle">197</text>
+<rect x="740.667" y="572.066" width="49.3333" height="67.9341" rx="5" fill="#3ddc6a" stroke="none" stroke-width="1.5"/>
+<text x="765.333" y="565.066" font-size="14" fill="#3ddc6a" font-weight="700" text-anchor="middle">206</text>
+<text x="710" y="664" font-size="14" fill="#8ea4bb" font-weight="600" text-anchor="middle">1 stream</text>
+<rect x="826" y="595.886" width="49.3333" height="44.1143" rx="5" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
+<text x="850.667" y="588.886" font-size="14" fill="#8aa0b8" font-weight="700" text-anchor="middle">134</text>
+<rect x="881.333" y="592.756" width="49.3333" height="47.2442" rx="5" fill="#a78bfa" stroke="none" stroke-width="1.5"/>
+<text x="906" y="585.756" font-size="14" fill="#a78bfa" font-weight="700" text-anchor="middle">143</text>
+<rect x="936.667" y="593.118" width="49.3333" height="46.8818" rx="5" fill="#3ddc6a" stroke="none" stroke-width="1.5"/>
+<text x="961.333" y="586.118" font-size="14" fill="#3ddc6a" font-weight="700" text-anchor="middle">142</text>
+<text x="906" y="664" font-size="14" fill="#8ea4bb" font-weight="600" text-anchor="middle">4 streams</text>
+<rect x="1022" y="602.079" width="49.3333" height="37.9205" rx="5" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
+<text x="1046.67" y="595.079" font-size="14" fill="#8aa0b8" font-weight="700" text-anchor="middle">115</text>
+<rect x="1077.33" y="598.62" width="49.3333" height="41.3798" rx="5" fill="#a78bfa" stroke="none" stroke-width="1.5"/>
+<text x="1102" y="591.62" font-size="14" fill="#a78bfa" font-weight="700" text-anchor="middle">126</text>
+<rect x="1132.67" y="599.806" width="49.3333" height="40.1938" rx="5" fill="#3ddc6a" stroke="none" stroke-width="1.5"/>
+<text x="1157.33" y="592.806" font-size="14" fill="#3ddc6a" font-weight="700" text-anchor="middle">122</text>
+<text x="1102" y="664" font-size="14" fill="#8ea4bb" font-weight="600" text-anchor="middle">6 streams</text>
+<rect x="584" y="702" width="205.333" height="102" rx="18" fill="#0c1725" stroke="#233a54" stroke-width="1.5"/>
+<text x="602" y="732" font-size="13" fill="#8ea4bb" font-weight="600" text-anchor="start">Code, 6 streams</text>
+<text x="602" y="766" font-size="27" fill="#3ddc6a" font-weight="700" text-anchor="start">1,020</text>
+<text x="602" y="790" font-size="13" fill="#8ea4bb" font-weight="400" text-anchor="start">tok/s in total</text>
+<rect x="803.333" y="702" width="205.333" height="102" rx="18" fill="#0c1725" stroke="#233a54" stroke-width="1.5"/>
+<text x="821.333" y="732" font-size="13" fill="#8ea4bb" font-weight="600" text-anchor="start">First token, 6 × 130K</text>
+<text x="821.333" y="766" font-size="27" fill="#3ddc6a" font-weight="700" text-anchor="start">1.15 s</text>
+<text x="821.333" y="790" font-size="13" fill="#8ea4bb" font-weight="400" text-anchor="start">median, cached follow-up</text>
+<rect x="1022.67" y="702" width="205.333" height="102" rx="18" fill="#0c1725" stroke="#233a54" stroke-width="1.5"/>
+<text x="1040.67" y="732" font-size="13" fill="#8ea4bb" font-weight="600" text-anchor="start">Lost contexts</text>
+<text x="1040.67" y="766" font-size="27" fill="#3ddc6a" font-weight="700" text-anchor="start">0 of 30</text>
+<text x="1040.67" y="790" font-size="13" fill="#8ea4bb" font-weight="400" text-anchor="start">21 of 30 without offload</text>
+<text x="640" y="834" font-size="13" fill="#7c93ab" font-weight="400" text-anchor="middle">Greedy decoding, 800 output tokens, median of 3 runs, all on the same night. All numbers measured on 4× RTX 3090.</text>
 </svg>
