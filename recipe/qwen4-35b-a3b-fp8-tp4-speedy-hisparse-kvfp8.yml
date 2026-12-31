@@ -1,0 +1,85 @@
+services:
+  vllm:
+    image: ${HISPARSE_VLLM_IMAGE:-vllm/vllm-openai:nightly-c389fd6fa@sha256:d4d8a98813b8d517e2fb826ca58ca73021be93c485b36428db15b956ae691cc3}
+    volumes:
+      - type: bind
+        source: ${SPEEDY_DIR:-./models/Qwen4-35B-A3B-speedy-k4}
+        target: /models/model
+        read_only: true
+        bind:
+          create_host_path: false
+      - ./cache/torch_compile-qwen4-hisparse:/root/.cache/vllm/torch_compile_cache
+      - ./recipe/overlay-hisparse/vllm/config/attention.py:/usr/local/lib/python3.14/dist-packages/vllm/config/attention.py:ro
+      - ./recipe/overlay-hisparse/vllm/distributed/kv_transfer/kv_connector/v1/hisparse/worker.py:/usr/local/lib/python3.14/dist-packages/vllm/distributed/kv_transfer/kv_connector/v1/hisparse/worker.py:ro
+      - ./recipe/overlay-hisparse/vllm/distributed/kv_transfer/kv_connector/v1/offloading/config.py:/usr/local/lib/python3.14/dist-packages/vllm/distributed/kv_transfer/kv_connector/v1/offloading/config.py:ro
+      - ./recipe/overlay-hisparse/vllm/distributed/kv_transfer/kv_connector/v1/offloading/worker.py:/usr/local/lib/python3.14/dist-packages/vllm/distributed/kv_transfer/kv_connector/v1/offloading/worker.py:ro
+      - ./recipe/overlay-hisparse/vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py:/usr/local/lib/python3.14/dist-packages/vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py:ro
+      - ./recipe/overlay-hisparse/vllm/models/qwen4_exp/nvidia/qsa.py:/usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/qsa.py:ro
+      - ./recipe/overlay-hisparse/vllm/platforms/interface.py:/usr/local/lib/python3.14/dist-packages/vllm/platforms/interface.py:ro
+      - ./recipe/overlay-hisparse/vllm/v1/core/kv_cache_planning.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/core/kv_cache_planning.py:ro
+      - ./recipe/overlay-hisparse/vllm/v1/core/single_type_kv_cache_manager.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/core/single_type_kv_cache_manager.py:ro
+      - ./recipe/overlay-hisparse/vllm/v1/hisparse/backend.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/hisparse/backend.py:ro
+      - ./recipe/overlay-hisparse/vllm/v1/hisparse/coordinator.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/hisparse/coordinator.py:ro
+      - ./recipe/overlay-hisparse/vllm/v1/hisparse/layout.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/hisparse/layout.py:ro
+      - ./recipe/overlay-hisparse/vllm/v1/hisparse/runtime.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/hisparse/runtime.py:ro
+      - ./recipe/overlay-hisparse/vllm/v1/kv_cache_interface.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/kv_cache_interface.py:ro
+      - ./recipe/overlay-hisparse/vllm/v1/kv_offload/base.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/kv_offload/base.py:ro
+      - ./recipe/overlay-hisparse/vllm/v1/kv_offload/config.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/kv_offload/config.py:ro
+      - ./recipe/overlay-hisparse/vllm/v1/kv_offload/cpu/endpoints/local.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/kv_offload/cpu/endpoints/local.py:ro
+      - ./recipe/overlay-hisparse/vllm/v1/kv_offload/cpu/platforms/base.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/kv_offload/cpu/platforms/base.py:ro
+      - ./recipe/overlay-hisparse/vllm/v1/kv_offload/cpu/platforms/cuda.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/kv_offload/cpu/platforms/cuda.py:ro
+      - ./recipe/overlay-hisparse/vllm/v1/kv_offload/cpu/spec.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/kv_offload/cpu/spec.py:ro
+      - ./recipe/overlay-hisparse/vllm/v1/kv_offload/file_mapper.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/kv_offload/file_mapper.py:ro
+      - ./recipe/overlay-hisparse/vllm/v1/kv_offload/tiering/spec.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/kv_offload/tiering/spec.py:ro
+    environment:
+      PYTORCH_ALLOC_CONF: expandable_segments:False
+      PYTORCH_CUDA_ALLOC_CONF: expandable_segments:False
+    command:
+      - /models/model
+      - --trust-remote-code
+      - '--engram-config={"cpu_offload": false, "disk_offload": true}'
+      - --served-model-name
+      - ${SERVED_MODEL_NAME:-qwen4-35b-a3b-speedy-hisparse}
+      - --dtype
+      - bfloat16
+      - --tensor-parallel-size
+      - "4"
+      - --pipeline-parallel-size
+      - "1"
+      - --enable-expert-parallel
+      - --max-model-len
+      - "378528"
+      - --kv-cache-memory-bytes
+      - "${KV_CACHE_BYTES:-8000000000}"
+      - --max-num-seqs
+      - "6"
+      - --max-num-batched-tokens
+      - "8192"
+      - --kv-cache-dtype
+      - fp8_e4m3
+      - --enable-prefix-caching
+      - --prefix-match-unit
+      - "1088"
+      - --prefix-cache-retention-interval
+      - "0"
+      - --enable-mamba-shared-prefix-checkpoint
+      - '--attention-config={"hisparse_config":{}}'
+      - '--kv-transfer-config={"kv_connector":"MultiConnector","kv_role":"kv_both","kv_connector_extra_config":{"connectors":[{"kv_connector":"HiSparseConnector","kv_role":"kv_both","kv_connector_extra_config":{"host_pool_gib":${HISPARSE_HOST_GIB:-48}}},{"kv_connector":"OffloadingConnector","kv_role":"kv_both","kv_connector_extra_config":{"cpu_bytes_to_use":${OFFLOAD_BYTES:-8589934592}}}]}}'
+      - --async-scheduling
+      - --enable-prompt-tokens-details
+      - --enable-chunked-prefill
+      - --disable-custom-all-reduce
+      - '--speculative-config={"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}'
+      - '--compilation-config={"cudagraph_mode": "FULL_AND_PIECEWISE", "prefill_cudagraph_capture_token_sizes": [1,2,3,4,6,8,12,16,24,32,40,48,64,128,256,512]}'
+      - '--override-generation-config={"temperature":1.0,"top_p":0.95,"top_k":20,"min_p":0.0}'
+      - '--limit-mm-per-prompt={"image": 16}'
+      - '--mm-processor-kwargs={"max_pixels": 1048576}'
+      - --reasoning-parser
+      - qwen4
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - qwen4
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"

@@ -1,6 +1,6 @@
 # Setup and run
 
-These commands use the **base file** (Qwen 1207 K3). For ThinkingCap, prepare the [1207 head](heads.md) first. For an overlay, add its file after the base: `-f recipe/qwen4-35b-a3b-fp8-tp4-speedy.yml` ([build](../recipe/speedy/README.md)), `-omp-v3-mtp.yml` ([build](../recipe/omp-v3/README.md)), `-dflash-offload.yml` ([drafter](../Readme.md#dflash-and-kv-offload)) or `-cyber.yml` (set `CYBER_DIR`). Run one profile at a time.
+These commands use the **base file** (Qwen 1207 K3). For ThinkingCap, prepare the [1207 head](heads.md) first. For an overlay, add its file after the base: `-f recipe/qwen4-35b-a3b-fp8-tp4-speedy-offload.yml` (recommended), `-speedy-offload-kvfp8.yml`, `-speedy-hisparse.yml`, `-speedy-hisparse-kvfp8.yml` ([settings](../Readme.md#hisparse-with-a-bf16-or-fp8-kv-cache)) or `-speedy.yml` ([build](../recipe/speedy/README.md)), `-dflash-offload.yml` or `-dflash.yml` ([drafter](../Readme.md#dflash-and-kv-offload)), `-agnes.yml` or `-agnes-hisparse.yml` ([model](../Readme.md#agnes-31-flash)), or `-cyber.yml` (set `CYBER_DIR`). Run one profile at a time.
 
 One engine. Run everything from this repository's root. Every Compose call sets `--project-directory` and
 `--env-file` so paths resolve the same way regardless of where the yml lives.
@@ -20,14 +20,13 @@ One engine. Run everything from this repository's root. Every Compose call sets 
    ```
 
    Run long downloads inside `screen`. The container runs offline (`HF_HUB_OFFLINE=1`), so an incomplete download
-   is not repaired at boot. The pinned revision is the "MTP 1207" update of 7 Dec 2026: shards 01–30 are unchanged
-   from earlier revisions, shards 31–33 (plus the checkpoint `README.md`) carry the refreshed MTP head that makes
-   `num_speculative_tokens: 3` pay off. An older revision boots fine but decodes slower under MTP.
+   is not repaired at boot. The pinned revision carries
+   the "MTP 1207" head that `num_speculative_tokens: 3` needs. Other revisions decode slower under MTP.
 
    **Do not add a chat template.** The Qwen4 native chat encoder rejects Jinja templates; a `--chat-template`
    flag makes every chat completion fail with HTTP 400. The checkpoint's built-in encoder is used as-is.
 
-2. **Overlay check** (five files are bind-mounted into the image; verify they are intact)
+2. **Overlay check** (six files are bind-mounted into the image; verify they are intact)
 
    ```bash
    (cd recipe/overlay && sha256sum -c SHA256SUMS)
@@ -40,8 +39,7 @@ One engine. Run everything from this repository's root. Every Compose call sets 
    docker compose --project-directory "$PWD" --env-file .env -f recipe/qwen4-35b-a3b-fp8-tp4-base.yml pull vllm
    ```
 
-   The image is a vLLM nightly (`5abeebdb`, ~25 GB on disk), pinned by digest in `.env`. Moving from the
-   `b9409713` release recompiles CUDA graphs on the first boot. If you move to
+   The image is a vLLM nightly (`5abeebdb`, ~25 GB on disk), pinned by digest in `.env`. If you move to
    another engine build, re-pin `VLLM_IMAGE` and re-check [Patches](vllm.md#patches): drop each overlay file
    whose PR the new build already contains.
 
@@ -90,7 +88,7 @@ One engine. Run everything from this repository's root. Every Compose call sets 
 
 ## Testing
 
-Speed, stability and answer quality were measured with the
+You can test your own setup with the
 [club-3090](https://github.com/noonghunna/club-3090) benchmark scripts. The paths below belong to that repository.
 
 | Test | Command | What it checks |

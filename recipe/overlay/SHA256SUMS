@@ -3,3 +3,4 @@
 e7edc0e19614e37d57c6ae542fb741093b1be1d146d3569cbc64b11e8492bd7a  vllm/parser/qwen3.py
 e46bc73385cdfc0512106eb86487bd481ad2e6e5f2e578e4e2b4323f069a909b  vllm/parser/qwen4.py
 432a5b4e439fa937366c0fdfa8d1b66c7a5aae6605c49be7eb6f842485a3e80e  vllm/renderers/qwen4.py
+8c9cf4a9d71c087a35f771460bd7a161e1ef13a2dedae10448a899f3e6682b7b  vllm/v1/core/single_type_kv_cache_manager.py

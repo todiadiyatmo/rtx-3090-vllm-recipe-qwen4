@@ -1,0 +1,8 @@
+The files under vllm/ are modified copies of vLLM source files, under the
+Apache License, Version 2.0 (see LICENSE).
+
+vLLM
+Copyright contributors to the vLLM project
+https://github.com/vllm-project/vllm
+
+Unofficial community work. Not affiliated with or endorsed by the vLLM project.
